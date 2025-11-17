@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Animations personnalisées pour AgriIntel */
+@keyframes progress {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.animate-progress {
+  animation: progress linear forwards;
+}
+
+/* CSS Compatibility Fixes */
+/* Add -webkit- prefixes for Safari support */
+.backdrop-blur-lg {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.user-select-none {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Add -webkit- prefix for text size adjust */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Add -webkit- prefix for text decoration skip */
+.link-effect {
+  -webkit-text-decoration-skip: objects;
+  text-decoration-skip: objects;
+}
+
+/* Width stretch fallback for Edge */
+.w-stretch {
+  width: -webkit-fill-available;
+  width: stretch;
+}
+
+@layer base {
+  html { 
+    -webkit-font-smoothing: antialiased; 
+    -moz-osx-font-smoothing: grayscale; 
+    text-rendering: optimizeLegibility;
+  }
+  body { @apply bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100; }
+}
+
+@layer utilities {
+  .container-app { @apply max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8; }
+  .card { @apply bg-white dark:bg-neutral-900 border border-neutral-200/60 dark:border-neutral-800 rounded-xl shadow-md; }
+  .btn-base { @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-base:focus-visible { @apply outline-none ring-2 ring-brand-500 ring-opacity-50; }
+  .btn-primary { @apply btn-base bg-brand-600 text-white hover:bg-brand-700; }
+  .btn-secondary { @apply btn-base bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-200/80 dark:hover:bg-neutral-700; }
+}
