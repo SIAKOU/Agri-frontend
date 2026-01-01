@@ -16,11 +16,10 @@ type SuggestedQuestion = {
   category: string;
 };
 
-// Configuration OpenAI
+// Configuration OpenAI - Sécurisée avec variables d'environnement
 const OPENAI_CONFIG = {
-  apiKey:
-    "your_openai_api_key_here",
-  model: "gpt-3.5-turbo",
+  apiKey: import.meta.env.VITE_OPENAI_API_KEY, // ← Clé sécurisée
+  model: import.meta.env.VITE_OPENAI_MODEL || "gpt-3.5-turbo",
   temperature: 0.7,
   maxTokens: 1000,
 };
