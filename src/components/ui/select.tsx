@@ -4,16 +4,26 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const Select = SelectPrimitive.Root
+const Root = SelectPrimitive.Root
 
 const SelectGroup = SelectPrimitive.Group
 
 const SelectValue = SelectPrimitive.Value
 
+type Option = { value: string; label: string }
+
+type LegacySelectProps = React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root> & {
+  options?: Option[]
+  onChange?: (e: any) => void
+  onValueChange?: (value: string) => void
+  className?: string
+  icon?: React.ReactNode
+}
+
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { icon?: React.ReactNode; label?: string }
+>(({ className, children, icon, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
@@ -24,7 +34,7 @@ const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50" />
+      {icon ?? <ChevronDown className="h-4 w-4 opacity-50" />}
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ))
@@ -142,6 +152,35 @@ const SelectSeparator = React.forwardRef<
   />
 ))
 SelectSeparator.displayName = SelectPrimitive.Separator.displayName
+
+const Select: React.FC<LegacySelectProps> = ({ options, onChange, onValueChange, children, value, defaultValue, className, icon, ...props }) => {
+  const handleValueChange = (v: string) => {
+    onValueChange?.(v)
+    if (onChange) onChange({ target: { value: v } })
+  }
+
+  // If options are provided, render them inside the SelectContent
+  const hasOptions = Array.isArray(options) && options.length > 0
+
+  return (
+    <Root value={value} defaultValue={defaultValue} onValueChange={handleValueChange} {...props}>
+      {children ?? (
+        hasOptions ? (
+          <>
+            <SelectTrigger className={className} icon={icon} />
+            <SelectContent>
+              {options!.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </>
+        ) : null
+      )}
+    </Root>
+  )
+}
 
 export {
   Select,

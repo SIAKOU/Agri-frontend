@@ -546,10 +546,10 @@ export default function Workflows() {
                             Type
                           </label>
                           <select className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-transparent">
-                            <SelectItem value="Trigger">Trigger</SelectItem>
-                            <SelectItem value="Action">Action</SelectItem>
-                            <SelectItem value="Condition">Condition</SelectItem>
-                            <SelectItem value="Data">Data</SelectItem>
+                            <option value="Trigger">Trigger</option>
+                            <option value="Action">Action</option>
+                            <option value="Condition">Condition</option>
+                            <option value="Data">Data</option>
                           </select>
                         </div>
                         

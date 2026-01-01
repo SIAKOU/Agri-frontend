@@ -823,8 +823,8 @@ export default function CommunityPage() {
                 {categories
                   .filter((cat) => cat.id !== "all")
                   .map((cat) => (
-                    <option key={cat.value} value={cat.value}>
-                      {cat.label}
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
                     </option>
                   ))}
               </Select>

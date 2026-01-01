@@ -22,12 +22,13 @@ export function TR({ children }: PropsWithChildren) {
   return <tr className="border-t border-neutral-200/60 dark:border-neutral-800">{children}</tr>
 }
 
-export function TH({ children }: PropsWithChildren) {
-  return <th className="py-2 pr-4">{children}</th>
+export function TH({ children, ...rest }: PropsWithChildren & React.ThHTMLAttributes<HTMLTableCellElement>) {
+  return <th className="py-2 pr-4" {...(rest as any)}>{children}</th>
 }
 
-export function TD({ children }: PropsWithChildren) {
-  return <td className="py-2 pr-4">{children}</td>
+export function TD({ children, className, ...rest }: PropsWithChildren & React.TdHTMLAttributes<HTMLTableCellElement>) {
+  const classNames = "py-2 pr-4" + (className ? ` ${className}` : "")
+  return <td className={classNames} {...rest}>{children}</td>
 }
 
 

@@ -1,0 +1,1 @@
+@keyframes float{0%,to{transform:translateY(0)rotate(0)}50%{transform:translateY(-20px)rotate(180deg)}}@keyframes float-delayed{0%,to{transform:translateY(0)rotate(0)}50%{transform:translateY(20px)rotate(-180deg)}}.animate-float{animation:20s ease-in-out infinite float}.animate-float-delayed{animation:25s ease-in-out infinite float-delayed}

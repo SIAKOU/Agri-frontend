@@ -1,0 +1,1 @@
+import{T as e,h as t}from"./index-CiM3yxry.js";var n=e(t());function r(){return(0,n.jsxs)(`div`,{className:`flex items-center gap-2 text-sm text-neutral-500`,children:[(0,n.jsx)(`span`,{className:`size-2 animate-pulse rounded-full bg-brand-600`}),`Chargement…`]})}export{r as t};
