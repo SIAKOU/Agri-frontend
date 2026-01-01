@@ -1,5 +1,5 @@
 import { Search as MagnifyingGlassIcon } from 'lucide-react';
-import { Input } from '@/components/ui/Input';
+import { Input } from '@/components/ui/input';
 
 interface UserSearchProps {
   value: string;
@@ -14,7 +14,7 @@ export function UserSearch({ value, onChange }: UserSearchProps) {
         type="text"
         placeholder="Rechercher par nom, email ou nom d'utilisateur..."
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
         className="pl-10 w-full"
       />
     </div>

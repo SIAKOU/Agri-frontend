@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/services/api";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Loader } from "@/components/ui/Loader";
 import {
   User,
@@ -762,7 +762,6 @@ export default function RegisterPage() {
                       <div className="space-y-6 animate-fade-in">
                         <div className="grid md:grid-cols-2 gap-6">
                           <Input
-                            label="Nom d'utilisateur"
                             value={form.username}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                               setForm((f) => ({ ...f, username: e.target.value }))
@@ -773,7 +772,6 @@ export default function RegisterPage() {
                           />
 
                           <Input
-                            label="Adresse email"
                             type="email"
                             value={form.email}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -788,7 +786,6 @@ export default function RegisterPage() {
                         <div className="grid md:grid-cols-2 gap-6">
                           <div className="relative">
                             <Input
-                              label="Mot de passe"
                               type={showPassword ? "text" : "password"}
                               value={form.password}
                               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -813,7 +810,6 @@ export default function RegisterPage() {
 
                           <div className="relative">
                             <Input
-                              label="Confirmer le mot de passe"
                               type={showConfirmPassword ? "text" : "password"}
                               value={form.confirmPassword}
                               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -858,7 +854,6 @@ export default function RegisterPage() {
                         )}
 
                         <Input
-                          label="Nom complet"
                           value={form.full_name}
                           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                             setForm((f) => ({ ...f, full_name: e.target.value }))
@@ -946,7 +941,6 @@ export default function RegisterPage() {
 
                           {form.user_type === 'cooperative' || form.user_type === 'agribusiness' || form.user_type === 'researcher' ? (
                             <Input
-                              label="Nom de l'organisation"
                               value={form.organization}
                               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                                 setForm(f => ({ ...f, organization: e.target.value }))
@@ -1044,7 +1038,6 @@ export default function RegisterPage() {
                             </div>
 
                             <Input
-                              label="Région/État"
                               value={form.region}
                               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                                 setForm(f => ({ ...f, region: e.target.value }))
@@ -1055,7 +1048,6 @@ export default function RegisterPage() {
                           </div>
 
                           <Input
-                            label="Ville"
                             value={form.city}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                               setForm(f => ({ ...f, city: e.target.value }))

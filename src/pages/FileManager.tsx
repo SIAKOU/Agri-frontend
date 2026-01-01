@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/Modal'
-import { Select } from '@/components/ui/Select'
+import { Select } from '@/components/ui/select'
 import { Table, THead, TBody, TR, TH, TD } from '@/components/ui/Table'
 import { Loader } from '@/components/ui/Loader'
 import { api } from '@/services/api'
@@ -278,7 +278,7 @@ export default function FileManagerPage() {
                   <FolderPlus className="w-5 h-5 mr-2" />
                   Nouveau Dossier
                 </Button>
-                <Button variant="primary" onClick={() => setShowUploadModal(true)}>
+                <Button variant="default" onClick={() => setShowUploadModal(true)}>
                   <CloudArrowUpIcon className="w-5 h-5 mr-2" />
                   Télécharger
                 </Button>
@@ -354,12 +354,11 @@ export default function FileManagerPage() {
                   <button
                     onClick={() => setCurrentFolder(null)}
                     className="text-gray-500 hover:text-gray-700"
-                    aria-label="Go to root folder"
                   >
                     Racine
                   </button>
                 </li>
-                <li className="text-gray-900" aria-current="page">Dossier actuel</li>
+                <li className="text-gray-900">Dossier actuel</li>
               </ol>
             </nav>
           )}
@@ -369,39 +368,38 @@ export default function FileManagerPage() {
             <div className="flex-1">
               <div className="relative">
                 <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  type="text"
-                  placeholder="Rechercher des fichiers..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            
-            <div className="flex gap-2">
-              <Select
-                value={fileTypeFilter}
-                onChange={(e) => setFileTypeFilter(e.target.value)}
-                options={[
-                  { value: 'all', label: 'Tous les types' },
-                  { value: 'image', label: 'Images' },
-                  { value: 'document', label: 'Documents' },
-                  { value: 'video', label: 'Vidéos' },
-                  { value: 'audio', label: 'Audio' }
-                ]}
-              />
-              
-              <Select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                options={[
-                  { value: 'name', label: 'Nom' },
-                  { value: 'date', label: 'Date' },
-                  { value: 'size', label: 'Taille' }
-                ]}
-              />
-              
+                                  <Input
+                                    type="text"
+                                    placeholder="Rechercher des fichiers..."
+                                    value={searchQuery}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                                    className="pl-10"
+                                  />
+                                </div>
+                              </div>
+                              
+                              <div className="flex gap-2">
+                                <Select
+                                  value={fileTypeFilter}
+                                  onValueChange={(value) => setFileTypeFilter(value)}
+                                  options={[
+                                    { value: 'all', label: 'Tous les types' },
+                                    { value: 'image', label: 'Images' },
+                                    { value: 'document', label: 'Documents' },
+                                    { value: 'video', label: 'Vidéos' },
+                                    { value: 'audio', label: 'Audio' }
+                                  ]}
+                                />
+                                
+                                <Select
+                                  value={sortBy}
+                                  onValueChange={(value) => setSortBy(value as any)}
+                                  options={[
+                                    { value: 'name', label: 'Nom' },
+                                    { value: 'date', label: 'Date' },
+                                    { value: 'size', label: 'Taille' }
+                                  ]}
+                                />              
               <button 
                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
                 className="px-3 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -550,23 +548,23 @@ export default function FileManagerPage() {
                                 <MoreVertical className="w-4 h-4" />
                               </Button>
                               <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden group-hover:block">
-                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left" aria-label="Rename file">
+                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
                                   <Edit className="w-4 h-4 inline mr-2" />
                                   Renommer
                                 </button>
-                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left" aria-label="Copy file">
+                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
                                   <Copy className="w-4 h-4 inline mr-2" />
                                   Copier
                                 </button>
-                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left" aria-label="Move file">
+                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
                                   <Move className="w-4 h-4 inline mr-2" />
                                   Déplacer
                                 </button>
-                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left" aria-label="Share file">
+                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
                                   <Share2 className="w-4 h-4 inline mr-2" />
                                   Partager
                                 </button>
-                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left" aria-label="Archive file">
+                                <button className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left">
                                   <Archive className="w-4 h-4 inline mr-2" />
                                   Archiver
                                 </button>
@@ -608,7 +606,7 @@ export default function FileManagerPage() {
                           }
                         }}
                       />
-                      <button className="text-gray-400 hover:text-gray-600" aria-label="More options">
+                      <button className="text-gray-400 hover:text-gray-600">
                         <MoreVertical className="w-4 h-4" />
                       </button>
                     </div>
@@ -679,7 +677,7 @@ export default function FileManagerPage() {
             <Input
               label="Nom du dossier"
               value={folderForm.name}
-              onChange={(e) => setFolderForm({ ...folderForm, name: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFolderForm({ ...folderForm, name: e.target.value })}
               placeholder="Mon nouveau dossier"
               required
             />
@@ -690,7 +688,7 @@ export default function FileManagerPage() {
               </label>
               <textarea
                 value={folderForm.description}
-                onChange={(e) => setFolderForm({ ...folderForm, description: e.target.value })}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setFolderForm({ ...folderForm, description: e.target.value })}
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
                 placeholder="Description du dossier..."
@@ -701,7 +699,7 @@ export default function FileManagerPage() {
               <input
                 type="checkbox"
                 checked={folderForm.is_shared}
-                onChange={(e) => setFolderForm({ ...folderForm, is_shared: e.target.checked })}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFolderForm({ ...folderForm, is_shared: e.target.checked })}
                 className="mr-2"
               />
               Dossier partagé
@@ -757,7 +755,7 @@ export default function FileManagerPage() {
               </label>
               <Input
                 value={uploadForm.description}
-                onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUploadForm({ ...uploadForm, description: e.target.value })}
                 placeholder="Description des fichiers..."
               />
             </div>
@@ -767,7 +765,7 @@ export default function FileManagerPage() {
                 <input
                   type="checkbox"
                   checked={uploadForm.is_public}
-                  onChange={(e) => setUploadForm({ ...uploadForm, is_public: e.target.checked })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUploadForm({ ...uploadForm, is_public: e.target.checked })}
                   className="mr-2"
                 />
                 Fichiers publics
@@ -777,7 +775,7 @@ export default function FileManagerPage() {
                 <input
                   type="checkbox"
                   checked={uploadForm.is_downloadable}
-                  onChange={(e) => setUploadForm({ ...uploadForm, is_downloadable: e.target.checked })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUploadForm({ ...uploadForm, is_downloadable: e.target.checked })}
                   className="mr-2"
                 />
                 Téléchargement autorisé

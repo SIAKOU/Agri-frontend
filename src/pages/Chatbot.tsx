@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { api } from "@/services/api";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 
 type ChatMessage = {
   role: "user" | "assistant";

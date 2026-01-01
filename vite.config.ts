@@ -10,14 +10,4 @@ export default defineConfig({
       '@': resolve(process.cwd(), './src'),
     },
   },
-  optimizeDeps: {
-    include: ['react', 'react-dom', 'react-leaflet', 'leaflet'],
-    exclude: []
-  },
-  build: {
-    commonjsOptions: {
-      include: [/node_modules/],
-      transformMixedEsModules: true
-    }
-  }
 })

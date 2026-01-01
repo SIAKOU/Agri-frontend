@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/Modal'
 import { Loader } from '@/components/ui/Loader'
 import { api } from '@/services/api'
@@ -413,7 +413,7 @@ export default function SystemMonitoringPage() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">CPU</p>
                         <p className="text-2xl font-semibold text-gray-900">
-                          {metrics.cpu_usage.toFixed(1)}%
+                          {metrics.cpu_usage?.toFixed(1) ?? 'N/A'}%
                         </p>
                       </div>
                     </div>
@@ -436,7 +436,7 @@ export default function SystemMonitoringPage() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Mémoire</p>
                         <p className="text-2xl font-semibold text-gray-900">
-                          {metrics.memory_usage.toFixed(1)}%
+                          {metrics.memory_usage?.toFixed(1) ?? 'N/A'}%
                         </p>
                       </div>
                     </div>
@@ -459,7 +459,7 @@ export default function SystemMonitoringPage() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Disque</p>
                         <p className="text-2xl font-semibold text-gray-900">
-                          {metrics.disk_usage.toFixed(1)}%
+                          {metrics.disk_usage?.toFixed(1) ?? 'N/A'}%
                         </p>
                       </div>
                     </div>
@@ -536,7 +536,7 @@ export default function SystemMonitoringPage() {
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-600">Requêtes/s</p>
                     <p className="text-2xl font-semibold text-gray-900">
-                      {metrics.requests_per_second.toFixed(1)}
+                      {metrics.requests_per_second?.toFixed(1) ?? 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -584,7 +584,7 @@ export default function SystemMonitoringPage() {
               </div>
               <div className="p-6">
                 <div className="h-64 flex items-end justify-between space-x-2">
-                  {performanceHistory.map((point, index) => (
+                  {Array.isArray(performanceHistory) && performanceHistory.length > 0 ? performanceHistory.map((point, index) => (
                     <div key={index} className="flex flex-col items-center flex-1">
                       <div className="w-full flex flex-col items-center space-y-1">
                         <div className="w-full bg-blue-200 rounded-t" style={{ 
@@ -606,7 +606,11 @@ export default function SystemMonitoringPage() {
                         {new Date(point.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
-                  ))}
+                  )) : (
+                    <div className="flex justify-center items-center h-full w-full text-gray-500">
+                      Aucune donnée d'historique de performance disponible.
+                    </div>
+                  )}
                 </div>
                 <div className="flex justify-center space-x-4 mt-4">
                   <div className="flex items-center">
@@ -680,40 +684,51 @@ export default function SystemMonitoringPage() {
                     <Loader />
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    {services.map((service) => (
-                      <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex items-center">
-                          {getStatusIcon(service.status)}
-                          <div className="ml-3">
-                            <h3 className="font-medium text-gray-900">{service.name}</h3>
-                            <p className="text-sm text-gray-500">{service.description}</p>
-                            <p className="text-xs text-gray-400">v{service.version} • {service.url}</p>
-                          </div>
+                  (() => { // IIFE for conditional rendering logic
+                    if (!Array.isArray(services) || services.length === 0) {
+                      return (
+                        <div className="text-center py-8 text-gray-500">
+                          Aucun service trouvé.
                         </div>
-                        <div className="flex items-center space-x-3">
-                          <div className="text-right">
-                            <span className={`inline-block px-2 py-1 text-xs rounded-full ${getStatusColor(service.status)}`}>
-                              {service.status}
-                            </span>
-                            <p className="text-xs text-gray-500 mt-1">
-                              {service.response_time}ms
-                            </p>
+                      );
+                    }
+                    return (
+                      <div className="space-y-4">
+                        {services.map((service) => (
+                          <div key={service.id} className="flex items-center justify-between p-4 border rounded-lg">
+                            <div className="flex items-center">
+                              {getStatusIcon(service.status)}
+                              <div className="ml-3">
+                                <h3 className="font-medium text-gray-900">{service.name}</h3>
+                                <p className="text-sm text-gray-500">{service.description}</p>
+                                <p className="text-xs text-gray-400">v{service.version} • {service.url}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-3">
+                              <div className="text-right">
+                                <span className={`inline-block px-2 py-1 text-xs rounded-full ${getStatusColor(service.status)}`}>
+                                  {service.status}
+                                </span>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  {service.response_time}ms
+                                </p>
+                              </div>
+                              <Button
+                                variant="secondary"
+                                className="text-sm px-3 py-1"
+                                onClick={() => {
+                                  setSelectedService(service)
+                                  setShowServiceModal(true)
+                                }}
+                              >
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                            </div>
                           </div>
-                          <Button
-                            variant="secondary"
-                            className="text-sm px-3 py-1"
-                            onClick={() => {
-                              setSelectedService(service)
-                              setShowServiceModal(true)
-                            }}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                        </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })()
                 )}
               </div>
             </div>

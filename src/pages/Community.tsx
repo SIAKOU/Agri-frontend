@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ElementType } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/Modal";
-import { Select } from "@/components/ui/Select";
+import { Select } from "@/components/ui/select";
 import { Loader } from "@/components/ui/Loader";
 import { api } from "@/services/api";
 import {
@@ -73,7 +73,7 @@ interface Post {
 interface Category {
   id: string;
   name: string;
-  icon: any;
+  icon: ElementType;
   color: string;
   count: number;
 }
@@ -383,7 +383,7 @@ export default function CommunityPage() {
                   <span className="xs:hidden">Post</span>
                 </Button>
                 <Button
-                  variant="primary"
+                  variant="default"
                   onClick={() => setShowCreateGroupModal(true)}
                   className="px-4 py-2.5 sm:px-6 sm:py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold rounded-xl sm:rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 text-sm sm:text-base"
                 >
@@ -459,13 +459,15 @@ export default function CommunityPage() {
                     type="text"
                     placeholder="Rechercher..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      setSearchQuery(e.target.value)
+                    }
                     className="pl-9 sm:pl-11 pr-3 sm:pr-4 py-2 sm:py-3 rounded-xl sm:rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-gray-200/60 dark:border-gray-700/60 text-sm sm:text-base"
                   />
                 </div>
                 <Select
                   value={filterType}
-                  onChange={(e) => setFilterType(e.target.value)}
+                  onValueChange={(value) => setFilterType(value)}
                   className="rounded-xl sm:rounded-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-gray-200/60 dark:border-gray-700/60 text-sm"
                   options={[
                     { value: "all", label: "Tous" },
@@ -644,7 +646,7 @@ export default function CommunityPage() {
                             </Button>
                           ) : (
                             <Button
-                              variant="primary"
+                              variant="default"
                               onClick={() => joinGroup(group.id)}
                               className="w-full py-2 sm:py-3 rounded-lg sm:rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-semibold text-sm sm:text-base"
                             >
@@ -685,7 +687,7 @@ export default function CommunityPage() {
                             </div>
                           </div>
                         </div>
-                        <button className="p-1.5 sm:p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg sm:rounded-xl transition-colors" aria-label="More options">
+                        <button className="p-1.5 sm:p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg sm:rounded-xl transition-colors">
                           <MoreHorizontal className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                         </button>
                       </div>
@@ -736,7 +738,7 @@ export default function CommunityPage() {
                             <HandThumbUpIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                             <span>{post.like_count}</span>
                           </button>
-                          <button className="flex items-center space-x-1 hover:text-blue-500 transition-colors" aria-label="Comment">
+                          <button className="flex items-center space-x-1 hover:text-blue-500 transition-colors">
                             <ChatBubbleLeftRightIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                             <span>{post.comment_count}</span>
                           </button>
@@ -757,7 +759,7 @@ export default function CommunityPage() {
                           >
                             <Bookmark className="w-4 h-4 sm:w-5 sm:h-5" />
                           </button>
-                          <button className="p-1.5 sm:p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg sm:rounded-xl transition-colors" aria-label="Share">
+                          <button className="p-1.5 sm:p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg sm:rounded-xl transition-colors">
                             <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
                           </button>
                         </div>
@@ -803,9 +805,8 @@ export default function CommunityPage() {
           <div className="space-y-4 sm:space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <Input
-                label="Nom du groupe *"
                 value={groupForm.name}
-                onChange={(e) =>
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setGroupForm({ ...groupForm, name: e.target.value })
                 }
                 placeholder="Ex: Producteurs de Maïs Bio"
@@ -814,19 +815,19 @@ export default function CommunityPage() {
               />
 
               <Select
-                label="Catégorie *"
                 value={groupForm.category}
-                onChange={(e) =>
-                  setGroupForm({ ...groupForm, category: e.target.value })
+                onValueChange={(value) =>
+                  setGroupForm({ ...groupForm, category: value })
                 }
-                options={categories
+              >
+                {categories
                   .filter((cat) => cat.id !== "all")
-                  .map((cat) => ({
-                    value: cat.id,
-                    label: cat.name,
-                  }))}
-                className="rounded-xl"
-              />
+                  .map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))}
+              </Select>
             </div>
 
             <div>
@@ -835,7 +836,7 @@ export default function CommunityPage() {
               </label>
               <textarea
                 value={groupForm.description}
-                onChange={(e) =>
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                   setGroupForm({ ...groupForm, description: e.target.value })
                 }
                 rows={3}
@@ -847,26 +848,26 @@ export default function CommunityPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <Select
-                label="Type de groupe *"
                 value={groupForm.type}
-                onChange={(e) =>
-                  setGroupForm({ ...groupForm, type: e.target.value })
+                onValueChange={(value) =>
+                  setGroupForm({ ...groupForm, type: value })
                 }
-                options={[
+              >
+                {[
                   { value: "public", label: "Public - Ouvert à tous" },
                   { value: "private", label: "Privé - Sur invitation" },
                   {
                     value: "professional",
                     label: "Professionnel - Vérification requise",
                   },
-                ]}
-                className="rounded-xl"
-              />
+                ].map(option => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </Select>
 
               <Input
-                label="Localisation"
                 value={groupForm.location}
-                onChange={(e) =>
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setGroupForm({ ...groupForm, location: e.target.value })
                 }
                 placeholder="Ex: Région Centre, France"
@@ -875,9 +876,8 @@ export default function CommunityPage() {
             </div>
 
             <Input
-              label="Tags (séparés par des virgules)"
               value={groupForm.tags}
-              onChange={(e) =>
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setGroupForm({ ...groupForm, tags: e.target.value })
               }
               placeholder="Ex: maïs, bio, irrigation"
@@ -915,25 +915,24 @@ export default function CommunityPage() {
         >
           <div className="space-y-4 sm:space-y-6">
             <Select
-              label="Groupe *"
               value={postForm.group_id}
-              onChange={(e) =>
-                setPostForm({ ...postForm, group_id: e.target.value })
+              onValueChange={(value) =>
+                setPostForm({ ...postForm, group_id: value })
               }
               required
-              options={groups
+            >
+              {groups
                 .filter((g) => g.is_member)
-                .map((group) => ({
-                  value: group.id,
-                  label: group.name,
-                }))}
-              className="rounded-xl"
-            />
+                .map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.name}
+                  </option>
+                ))}
+            </Select>
 
             <Input
-              label="Titre (optionnel)"
               value={postForm.title}
-              onChange={(e) =>
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setPostForm({ ...postForm, title: e.target.value })
               }
               placeholder="Donnez un titre à votre publication..."
@@ -946,7 +945,7 @@ export default function CommunityPage() {
               </label>
               <textarea
                 value={postForm.content}
-                onChange={(e) =>
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                   setPostForm({ ...postForm, content: e.target.value })
                 }
                 rows={4}
@@ -957,9 +956,8 @@ export default function CommunityPage() {
             </div>
 
             <Input
-              label="Tags (séparés par des virgules)"
               value={postForm.tags}
-              onChange={(e) =>
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setPostForm({ ...postForm, tags: e.target.value })
               }
               placeholder="Ex: conseils, problème, solution"

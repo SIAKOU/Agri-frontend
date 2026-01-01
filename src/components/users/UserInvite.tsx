@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Modal } from '@/components/ui/Modal';
 import { 
   UserPlus, 
@@ -51,18 +51,16 @@ export function UserInvite({ onInvite }: UserInviteProps) {
           </div>
 
           <Input
-            label="Email Address"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
             placeholder="user@example.com"
             icon={<Mail className="w-5 h-5" />}
           />
 
           <Select
-            label="Role"
             value={role}
-            onChange={(e) => setRole(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setRole(e.target.value)}
             options={[
               { value: 'admin', label: 'Administrator' },
               { value: 'analyst', label: 'Analyst' },

@@ -34,7 +34,6 @@ const SimpleMapTest: React.FC = () => {
               center={[48.8566, 2.3522]} 
               zoom={13}
               height="500px"
-              ariaLabel="Simple map of Paris, France"
             />
           </div>
         </div>

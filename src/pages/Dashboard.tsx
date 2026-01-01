@@ -3,7 +3,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 // import { getOverview, getPriceChart, getProductionChart } from '@/services/dashboard'
 import { api } from '@/services/api'
 import { downloadBlob } from '@/utils/download'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { Loader } from '@/components/ui/Loader'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, BarChart, Bar } from 'recharts'
 import {
@@ -19,6 +19,9 @@ import {
   CheckCircle
 } from 'lucide-react'
 import Map from '@/components/ui/Map'
+import { useSettingsStore } from '@/store/settings'
+import { togoRegions } from '@/types/togo'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 export default function DashboardPage() {
   const [overview, setOverview] = useState<any>(null)
@@ -29,10 +32,11 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [selectedPeriod, setSelectedPeriod] = useState('1M')
+  const { region, prefecture, setSettings } = useSettingsStore()
 
   useEffect(() => {
     loadDashboardData()
-  }, [selectedPeriod])
+  }, [selectedPeriod, region, prefecture])
 
   const loadDashboardData = async () => {
     setLoading(true)
@@ -55,22 +59,30 @@ export default function DashboardPage() {
         }
       })
       
-      setPrices([
+      let filteredPrices = [
         { date: '2024-01', price: 420, volume: 12000 },
         { date: '2024-02', price: 435, volume: 15000 },
         { date: '2024-03', price: 428, volume: 13500 },
         { date: '2024-04', price: 442, volume: 16800 },
         { date: '2024-05', price: 425, volume: 14200 },
         { date: '2024-06', price: 450, volume: 18000 }
-      ])
+      ];
+
+      if(region) {
+        filteredPrices = filteredPrices.map(p => ({...p, price: p.price * (1 + (togoRegions.findIndex(r => r.name === region) - 2) * 0.1)}))
+      }
+      if(prefecture) {
+        const regionData = togoRegions.find(r => r.name === region);
+        if(regionData) {
+            filteredPrices = filteredPrices.map(p => ({...p, price: p.price * (1 + (regionData.prefectures.findIndex(p => p.name === prefecture) - 2) * 0.05)}))
+        }
+      }
+
+      setPrices(filteredPrices)
       
-      setProduction([
-        { country: 'Togo', production: 850000, crop: 'Maïs' },
-        { country: 'Ghana', production: 1200000, crop: 'Maïs' },
-        { country: 'Bénin', production: 650000, crop: 'Maïs' },
-        { country: 'Nigeria', production: 2100000, crop: 'Maïs' },
-        { country: 'Burkina Faso', production: 480000, crop: 'Maïs' }
-      ])
+      setProduction(
+        togoRegions.map(r => ({ name: r.name, production: Math.floor(Math.random() * 100000) + 50000}))
+      )
       
       setWeatherData([
         { region: 'Nord Togo', temperature: 32, humidity: 65, rainfall: 25 },
@@ -151,17 +163,38 @@ export default function DashboardPage() {
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">Tableau de Bord</h1>
                 <p className="text-gray-600 mt-1">
-                  Vue d'ensemble des données agricoles en temps réel
+                  Vue d'ensemble des données agricoles pour le Togo
                 </p>
               </div>
               <div className="flex space-x-3">
-                <label htmlFor="period-select" className="sr-only">Sélectionner la période</label>
+                <Select onValueChange={(value) => setSettings({ region: value, prefecture: ''})} value={region}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Région" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {togoRegions.map((r) => (
+                      <SelectItem key={r.name} value={r.name}>
+                        {r.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select onValueChange={(value) => setSettings({ prefecture: value })} value={prefecture} disabled={!region}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Préfecture" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {togoRegions.find(r => r.name === region)?.prefectures.map((p) => (
+                      <SelectItem key={p.name} value={p.name}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <select 
-                  id="period-select"
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   value={selectedPeriod}
                   onChange={(e) => setSelectedPeriod(e.target.value)}
-                  aria-label="Sélectionner la période d'affichage"
                 >
                   <option value="1W">7 jours</option>
                   <option value="1M">1 mois</option>
@@ -175,10 +208,6 @@ export default function DashboardPage() {
                 >
                   <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
                   Actualiser
-                </Button>
-                <Button onClick={() => exportData('excel')}>
-                  <Download className="w-4 h-4 mr-2" />
-                  Exporter
                 </Button>
               </div>
             </div>
@@ -260,7 +289,7 @@ export default function DashboardPage() {
             {/* Production Chart */}
             <div className="bg-white p-6 rounded-lg shadow">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-semibold text-gray-900">Production par Pays</h2>
+                <h2 className="text-xl font-semibold text-gray-900">Production par Région</h2>
                 <div className="flex space-x-2">
                   <Button variant="secondary" onClick={() => exportData('csv')}>
                     <Download className="w-4 h-4 mr-1" />
@@ -274,9 +303,9 @@ export default function DashboardPage() {
               </div>
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={production}>
+                  <BarChart data={production as any[]}>
                     <XAxis 
-                      dataKey="country" 
+                      dataKey="name" 
                       axisLine={false}
                       tickLine={false}
                       className="text-xs text-gray-500"
@@ -341,19 +370,23 @@ export default function DashboardPage() {
 
             {/* Agricultural Regions Map */}
             <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Régions Agricoles</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Régions Agricoles du Togo</h3>
               <div className="h-64">
                 <Map 
                   center={[8.6, 1.2]} // Approximate center of Togo
                   zoom={7}
-                  markers={[
-                    { position: [9.5, 1.5], title: "Région des Savanes" },
-                    { position: [8.8, 1.2], title: "Région Centrale" },
-                    { position: [7.5, 0.8], title: "Région des Plateaux" },
-                    { position: [6.5, 1.0], title: "Région Maritime" }
-                  ]}
+                  markers={togoRegions.map(r => {
+                    // Approximate coordinates for regions
+                    const coords: { [key: string]: [number, number] } = {
+                      "Savanes": [10.5, 0.5],
+                      "Kara": [9.5, 1.0],
+                      "Centrale": [8.8, 1.2],
+                      "Plateaux": [7.5, 0.8],
+                      "Maritime": [6.5, 1.3]
+                    };
+                    return { position: coords[r.name] || [8.6, 1.2], title: r.name }
+                  })}
                   height="100%"
-                  ariaLabel="Map of agricultural regions in Togo"
                 />
               </div>
               <div className="mt-3 text-sm text-gray-600">
@@ -366,5 +399,3 @@ export default function DashboardPage() {
     </AppLayout>
   )
 }
-
-

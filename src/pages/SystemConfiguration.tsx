@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Select } from '@/components/ui/Select'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Modal } from '@/components/ui/Modal'
 import { Loader } from '@/components/ui/Loader'
 import { api } from '@/services/api'
@@ -274,398 +274,406 @@ export default function SystemConfigurationPage() {
                     <div>
                       <h3 className="text-lg font-medium text-gray-900 mb-4">Paramètres généraux</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Input
-                          label="Nom du site"
-                          value={config.general.site_name}
-                          onChange={(e) => updateConfig('general', 'site_name', e.target.value)}
-                        />
-                        <Input
-                          label="Description du site"
-                          value={config.general.site_description}
-                          onChange={(e) => updateConfig('general', 'site_description', e.target.value)}
-                        />
-                        <Select
-                          label="Fuseau horaire"
-                          value={config.general.timezone}
-                          onChange={(e) => updateConfig('general', 'timezone', e.target.value)}
-                          options={[
+                                                                    <Input
+                                                                      value={config.general?.site_name ?? ''}
+                                                                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('general', 'site_name', e.target.value)}
+                                                                      label="Nom du site"
+                                                                    />                      <Input
+                        value={config.general?.site_description ?? ''}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('general', 'site_description', e.target.value)}
+                        label="Description du site"
+                      />
+                      <Select
+                        value={config.general?.timezone ?? ''}
+                        onValueChange={(value) => updateConfig('general', 'timezone', value)}
+                      >
+                        <SelectTrigger label="Fuseau horaire">
+                          <SelectValue placeholder="Sélectionner un fuseau horaire" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
                             { value: 'Africa/Lome', label: 'Afrique/Lomé' },
                             { value: 'Africa/Accra', label: 'Afrique/Accra' },
                             { value: 'Africa/Abidjan', label: 'Afrique/Abidjan' },
                             { value: 'Europe/Paris', label: 'Europe/Paris' }
-                          ]}
-                        />
-                        <Select
-                          label="Langue"
-                          value={config.general.language}
-                          onChange={(e) => updateConfig('general', 'language', e.target.value)}
-                          options={[
+                          ].map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select
+                        value={config.general?.language ?? ''}
+                        onValueChange={(value) => updateConfig('general', 'language', value)}
+                      >
+                        <SelectTrigger label="Langue">
+                          <SelectValue placeholder="Sélectionner une langue" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
                             { value: 'fr', label: 'Français' },
                             { value: 'en', label: 'English' },
                             { value: 'pt', label: 'Português' }
-                          ]}
-                        />
-                      </div>
-                      <div className="mt-4">
-                        <label className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={config.general.maintenance_mode}
-                            onChange={(e) => updateConfig('general', 'maintenance_mode', e.target.checked)}
-                            className="mr-2"
-                          />
-                          <span className="text-sm font-medium text-gray-700">Mode maintenance</span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Security Settings */}
-                {activeTab === 'security' && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Politique de mot de passe</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Input
-                          label="Longueur minimale"
-                          type="number"
-                          value={config.security.password_min_length}
-                          onChange={(e) => updateConfig('security', 'password_min_length', parseInt(e.target.value))}
-                        />
-                        <div></div>
-                        <div className="space-y-3">
-                          <label className="flex items-center">
-                            <input
-                              type="checkbox"
-                              checked={config.security.password_require_uppercase}
-                              onChange={(e) => updateConfig('security', 'password_require_uppercase', e.target.checked)}
-                              className="mr-2"
-                            />
-                            <span className="text-sm font-medium text-gray-700">Requiert des majuscules</span>
-                          </label>
-                          <label className="flex items-center">
-                            <input
-                              type="checkbox"
-                              checked={config.security.password_require_numbers}
-                              onChange={(e) => updateConfig('security', 'password_require_numbers', e.target.checked)}
-                              className="mr-2"
-                            />
-                            <span className="text-sm font-medium text-gray-700">Requiert des chiffres</span>
-                          </label>
-                          <label className="flex items-center">
-                            <input
-                              type="checkbox"
-                              checked={config.security.password_require_symbols}
-                              onChange={(e) => updateConfig('security', 'password_require_symbols', e.target.checked)}
-                              className="mr-2"
-                            />
-                            <span className="text-sm font-medium text-gray-700">Requiert des symboles</span>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Sécurité de session</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <Input
-                          label="Timeout de session (secondes)"
-                          type="number"
-                          value={config.security.session_timeout}
-                          onChange={(e) => updateConfig('security', 'session_timeout', parseInt(e.target.value))}
-                        />
-                        <Input
-                          label="Tentatives de connexion max"
-                          type="number"
-                          value={config.security.max_login_attempts}
-                          onChange={(e) => updateConfig('security', 'max_login_attempts', parseInt(e.target.value))}
-                        />
-                        <Input
-                          label="Durée de verrouillage (secondes)"
-                          type="number"
-                          value={config.security.lockout_duration}
-                          onChange={(e) => updateConfig('security', 'lockout_duration', parseInt(e.target.value))}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Email Settings */}
-                {activeTab === 'email' && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Configuration SMTP</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Input
-                          label="Hôte SMTP"
-                          value={config.email.smtp_host}
-                          onChange={(e) => updateConfig('email', 'smtp_host', e.target.value)}
-                        />
-                        <Input
-                          label="Port SMTP"
-                          type="number"
-                          value={config.email.smtp_port}
-                          onChange={(e) => updateConfig('email', 'smtp_port', parseInt(e.target.value))}
-                        />
-                        <Input
-                          label="Nom d'utilisateur SMTP"
-                          value={config.email.smtp_username}
-                          onChange={(e) => updateConfig('email', 'smtp_username', e.target.value)}
-                        />
-                        <Input
-                          label="Mot de passe SMTP"
-                          type="password"
-                          value={config.email.smtp_password}
-                          onChange={(e) => updateConfig('email', 'smtp_password', e.target.value)}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Expéditeur</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Input
-                          label="Email expéditeur"
-                          value={config.email.from_email}
-                          onChange={(e) => updateConfig('email', 'from_email', e.target.value)}
-                        />
-                        <Input
-                          label="Nom expéditeur"
-                          value={config.email.from_name}
-                          onChange={(e) => updateConfig('email', 'from_name', e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Database Settings */}
-                {activeTab === 'database' && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Sauvegardes</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        <div className="space-y-3">
-                          <label className="flex items-center">
-                            <input
-                              type="checkbox"
-                              checked={config.database.backup_enabled}
-                              onChange={(e) => updateConfig('database', 'backup_enabled', e.target.checked)}
-                              className="mr-2"
-                            />
-                            <span className="text-sm font-medium text-gray-700">Sauvegardes activées</span>
-                          </label>
-                        </div>
-                        <Select
-                          label="Fréquence"
-                          value={config.database.backup_frequency}
-                          onChange={(e) => updateConfig('database', 'backup_frequency', e.target.value)}
-                          options={[
+                          ].map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                                            </div>
+                                            <div className="mt-4">
+                                              <label className="flex items-center">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={config.general?.maintenance_mode ?? false}
+                                                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('general', 'maintenance_mode', e.target.checked)}
+                                                  className="mr-2"
+                                                />
+                                                <span className="text-sm font-medium text-gray-700">Mode maintenance</span>
+                                              </label>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+                      
+                                      {/* Security Settings */}
+                                      {activeTab === 'security' && (
+                                        <div className="space-y-6">
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Politique de mot de passe</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Input
+                        type="number"
+                        value={config.security.password_min_length}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('security', 'password_min_length', parseInt(e.target.value))}
+                      />
+                                              <div></div>
+                                              <div className="space-y-3">
+                                                <label className="flex items-center">
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={config.security.password_require_uppercase}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('security', 'password_require_uppercase', e.target.checked)}
+                                                    className="mr-2"
+                                                  />
+                                                  <span className="text-sm font-medium text-gray-700">Requiert des majuscules</span>
+                                                </label>
+                                                <label className="flex items-center">
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={config.security.password_require_numbers}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('security', 'password_require_numbers', e.target.checked)}
+                                                    className="mr-2"
+                                                  />
+                                                  <span className="text-sm font-medium text-gray-700">Requiert des chiffres</span>
+                                                </label>
+                                                <label className="flex items-center">
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={config.security.password_require_symbols}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('security', 'password_require_symbols', e.target.checked)}
+                                                    className="mr-2"
+                                                  />
+                                                  <span className="text-sm font-medium text-gray-700">Requiert des symboles</span>
+                                                </label>
+                                              </div>
+                                            </div>
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Sécurité de session</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <Input
+                        type="number"
+                        value={config.security.session_timeout}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('security', 'session_timeout', parseInt(e.target.value))}
+                      />
+                      <Input
+                        type="number"
+                        value={config.security.max_login_attempts}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('security', 'max_login_attempts', parseInt(e.target.value))}
+                      />
+                      <Input
+                        type="number"
+                        value={config.security.lockout_duration}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('security', 'lockout_duration', parseInt(e.target.value))}
+                      />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+                      
+                                      {/* Email Settings */}
+                                      {activeTab === 'email' && (
+                                        <div className="space-y-6">
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Configuration SMTP</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                              <Input
+                                                value={config.email.smtp_host}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('email', 'smtp_host', e.target.value)}
+                                              />
+                      <Input
+                        type="number"
+                        value={config.email.smtp_port}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('email', 'smtp_port', parseInt(e.target.value))}
+                      />
+                                              <Input
+                                                value={config.email.smtp_username}
+                                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('email', 'smtp_username', e.target.value)}
+                                              />
+                      <Input
+                        type="password"
+                        value={config.email.smtp_password}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('email', 'smtp_password', e.target.value)}
+                      />
+                                            </div>
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Expéditeur</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Input
+                        value={config.email.from_email}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('email', 'from_email', e.target.value)}
+                      />
+                      <Input
+                        value={config.email.from_name}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('email', 'from_name', e.target.value)}
+                      />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+                      
+                                      {/* Database Settings */}
+                                      {activeTab === 'database' && (
+                                        <div className="space-y-6">
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Sauvegardes</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                              <div className="space-y-3">
+                                                <label className="flex items-center">
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={config.database.backup_enabled}
+                                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('database', 'backup_enabled', e.target.checked)}
+                                                    className="mr-2"
+                                                  />
+                                                  <span className="text-sm font-medium text-gray-700">Sauvegardes activées</span>
+                                                </label>
+                                              </div>
+                      <Select
+                        value={config.database.backup_frequency}
+                        onValueChange={(value) => updateConfig('database', 'backup_frequency', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Frequency" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
                             { value: 'daily', label: 'Quotidien' },
                             { value: 'weekly', label: 'Hebdomadaire' },
                             { value: 'monthly', label: 'Mensuel' }
-                          ]}
-                        />
-                        <Input
-                          label="Rétention (jours)"
-                          type="number"
-                          value={config.database.backup_retention}
-                          onChange={(e) => updateConfig('database', 'backup_retention', parseInt(e.target.value))}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Fenêtre de maintenance</h3>
+                          ].map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <Input
-                        label="Heures de maintenance"
+                        type="number"
+                        value={config.database.backup_retention}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('database', 'backup_retention', parseInt(e.target.value))}
+                      />
+                                            </div>
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Fenêtre de maintenance</h3>
+                      <Input
                         value={config.database.maintenance_window}
-                        onChange={(e) => updateConfig('database', 'maintenance_window', e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('database', 'maintenance_window', e.target.value)}
                         placeholder="02:00-04:00"
                       />
-                    </div>
-                  </div>
-                )}
-
-                {/* Notifications Settings */}
-                {activeTab === 'notifications' && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Canaux de notification</h3>
-                      <div className="space-y-3">
-                        <label className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={config.notifications.email_notifications}
-                            onChange={(e) => updateConfig('notifications', 'email_notifications', e.target.checked)}
-                            className="mr-2"
-                          />
-                          <span className="text-sm font-medium text-gray-700">Notifications par email</span>
-                        </label>
-                        <label className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={config.notifications.push_notifications}
-                            onChange={(e) => updateConfig('notifications', 'push_notifications', e.target.checked)}
-                            className="mr-2"
-                          />
-                          <span className="text-sm font-medium text-gray-700">Notifications push</span>
-                        </label>
-                        <label className="flex items-center">
-                          <input
-                            type="checkbox"
-                            checked={config.notifications.sms_notifications}
-                            onChange={(e) => updateConfig('notifications', 'sms_notifications', e.target.checked)}
-                            className="mr-2"
-                          />
-                          <span className="text-sm font-medium text-gray-700">Notifications SMS</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Rétention</h3>
+                                          </div>
+                                        </div>
+                                      )}
+                      
+                                      {/* Notifications Settings */}
+                                      {activeTab === 'notifications' && (
+                                        <div className="space-y-6">
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Canaux de notification</h3>
+                                            <div className="space-y-3">
+                                              <label className="flex items-center">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={config.notifications.email_notifications}
+                                                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('notifications', 'email_notifications', e.target.checked)}
+                                                  className="mr-2"
+                                                />
+                                                <span className="text-sm font-medium text-gray-700">Notifications par email</span>
+                                              </label>
+                                              <label className="flex items-center">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={config.notifications.push_notifications}
+                                                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('notifications', 'push_notifications', e.target.checked)}
+                                                  className="mr-2"
+                                                />
+                                                <span className="text-sm font-medium text-gray-700">Notifications push</span>
+                                              </label>
+                                              <label className="flex items-center">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={config.notifications.sms_notifications}
+                                                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('notifications', 'sms_notifications', e.target.checked)}
+                                                  className="mr-2"
+                                                />
+                                                <span className="text-sm font-medium text-gray-700">Notifications SMS</span>
+                                              </label>
+                                            </div>
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Rétention</h3>
                       <Input
-                        label="Durée de rétention des notifications (jours)"
                         type="number"
                         value={config.notifications.notification_retention}
-                        onChange={(e) => updateConfig('notifications', 'notification_retention', parseInt(e.target.value))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('notifications', 'notification_retention', parseInt(e.target.value))}
                       />
-                    </div>
-                  </div>
-                )}
-
-                {/* Storage Settings */}
-                {activeTab === 'storage' && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Limites de stockage</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Input
-                          label="Taille maximale des fichiers"
-                          type="number"
-                          value={config.storage.max_upload_size}
-                          onChange={(e) => updateConfig('storage', 'max_upload_size', parseInt(e.target.value))}
-                        />
-                        <div className="text-xs text-gray-500 mt-1">
-                          Actuellement: {formatBytes(config.storage.max_upload_size)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Types de fichiers autorisés</h3>
+                                          </div>
+                                        </div>
+                                      )}
+                      
+                                      {/* Storage Settings */}
+                                      {activeTab === 'storage' && (
+                                        <div className="space-y-6">
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Limites de stockage</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <Input
-                        label="Extensions (séparées par des virgules)"
-                        value={config.storage.allowed_file_types.join(', ')}
-                        onChange={(e) => updateConfig('storage', 'allowed_file_types', e.target.value.split(',').map(s => s.trim()))}
+                        type="number"
+                        value={config.storage.max_upload_size}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('storage', 'max_upload_size', parseInt(e.target.value))}
                       />
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Configuration du stockage</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Select
-                          label="Fournisseur de stockage"
-                          value={config.storage.storage_provider}
-                          onChange={(e) => updateConfig('storage', 'storage_provider', e.target.value)}
-                          options={[
+                                              <div className="text-xs text-gray-500 mt-1">
+                                                Actuellement: {formatBytes(config.storage.max_upload_size)}
+                                              </div>
+                                            </div>
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Types de fichiers autorisés</h3>
+                      <Input
+                        value={config.storage.allowed_file_types.join(', ')}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('storage', 'allowed_file_types', e.target.value.split(',').map(s => s.trim()))}
+                      />
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Configuration du stockage</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Select
+                        value={config.storage.storage_provider}
+                        onValueChange={(value) => updateConfig('storage', 'storage_provider', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Provider" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
                             { value: 'local', label: 'Stockage local' },
                             { value: 's3', label: 'Amazon S3' },
                             { value: 'gcs', label: 'Google Cloud Storage' },
                             { value: 'azure', label: 'Azure Blob Storage' }
-                          ]}
-                        />
-                        <Input
-                          label="Chemin de stockage"
-                          value={config.storage.storage_path}
-                          onChange={(e) => updateConfig('storage', 'storage_path', e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* API Settings */}
-                {activeTab === 'api' && (
-                  <div className="space-y-6">
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Limites de taux</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Input
-                          label="Requêtes par fenêtre"
-                          type="number"
-                          value={config.api.rate_limit}
-                          onChange={(e) => updateConfig('api', 'rate_limit', parseInt(e.target.value))}
-                        />
-                        <Input
-                          label="Fenêtre (secondes)"
-                          type="number"
-                          value={config.api.rate_limit_window}
-                          onChange={(e) => updateConfig('api', 'rate_limit_window', parseInt(e.target.value))}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Origines CORS</h3>
+                          ].map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <Input
-                        label="Origines autorisées (séparées par des virgules)"
-                        value={config.api.cors_origins.join(', ')}
-                        onChange={(e) => updateConfig('api', 'cors_origins', e.target.value.split(',').map(s => s.trim()))}
+                        value={config.storage.storage_path}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('storage', 'storage_path', e.target.value)}
                       />
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Version API</h3>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      )}
+                      
+                                      {/* API Settings */}
+                                      {activeTab === 'api' && (
+                                        <div className="space-y-6">
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Limites de taux</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <Input
-                        label="Version actuelle"
+                        type="number"
+                        value={config.api.rate_limit}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('api', 'rate_limit', parseInt(e.target.value))}
+                      />
+                      <Input
+                        type="number"
+                        value={config.api.rate_limit_window}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('api', 'rate_limit_window', parseInt(e.target.value))}
+                      />
+                                            </div>
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Origines CORS</h3>
+                      <Input
+                        value={config.api.cors_origins.join(', ')}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('api', 'cors_origins', e.target.value.split(',').map(s => s.trim()))}
+                      />
+                                          </div>
+                      
+                                          <div>
+                                            <h3 className="text-lg font-medium text-gray-900 mb-4">Version API</h3>
+                      <Input
                         value={config.api.api_version}
-                        onChange={(e) => updateConfig('api', 'api_version', e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateConfig('api', 'api_version', e.target.value)}
                         readOnly
                       />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Restart Modal */}
-        <Modal
-          open={showRestartModal}
-          onClose={() => setShowRestartModal(false)}
-          title="Redémarrer le système"
-        >
-          <div className="space-y-4">
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <div className="flex">
-                <AlertTriangle className="w-5 h-5 text-yellow-400 mr-2" />
-                <div className="text-sm text-yellow-700">
-                  <strong>Attention:</strong> Le redémarrage du système entraînera une interruption 
-                  temporaire du service. Tous les utilisateurs seront déconnectés.
-                </div>
-              </div>
-            </div>
-            
-            <p className="text-gray-700">
-              Êtes-vous sûr de vouloir redémarrer le système ? Cette action ne peut pas être annulée.
-            </p>
-            
-            <div className="flex justify-end space-x-3 pt-4">
-              <Button variant="secondary" onClick={() => setShowRestartModal(false)}>
-                Annuler
-              </Button>
-              <Button variant="primary" onClick={restartSystem}>
-                Redémarrer
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      </div>
-    </AppLayout>
-  )
-}
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                      
+                              {/* Restart Modal */}
+                              <Modal
+                                open={showRestartModal}
+                                onClose={() => setShowRestartModal(false)}
+                                title="Redémarrer le système"
+                              >
+                                <div className="space-y-4">
+                                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                    <div className="flex">
+                                      <AlertTriangle className="w-5 h-5 text-yellow-400 mr-2" />
+                                      <div className="text-sm text-yellow-700">
+                                        <strong>Attention:</strong> Le redémarrage du système entraînera une interruption 
+                                        temporaire du service. Tous les utilisateurs seront déconnectés.
+                                      </div>
+                                    </div>
+                                  </div>
+                                  
+                                  <p className="text-gray-700">
+                                    Êtes-vous sûr de vouloir redémarrer le système ? Cette action ne peut pas être annulée.
+                                  </p>
+                                  
+                                  <div className="flex justify-end space-x-3 pt-4">
+                                    <Button variant="secondary" onClick={() => setShowRestartModal(false)}>
+                                      Annuler
+                                    </Button>
+                                    <Button variant="default" onClick={restartSystem}>
+                                      Redémarrer
+                                    </Button>
+                                  </div>
+                                </div>
+                              </Modal>
+                            </div>
+                          </AppLayout>
+                        )
+                      }
+                      

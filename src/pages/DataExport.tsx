@@ -12,7 +12,7 @@ import {
   RefreshCw,
   CheckCircle
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { AppLayout } from "@/components/layout/AppLayout";
 
 export default function DataExport() {
@@ -280,7 +280,7 @@ export default function DataExport() {
                 
                 <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                   <Button
-                    variant="primary"
+                    variant="default"
                     onClick={startExport}
                     disabled={selectedData.length === 0 || isExporting}
                     className="w-full flex items-center justify-center gap-2"
@@ -355,7 +355,7 @@ export default function DataExport() {
                   </p>
                   <div className="flex flex-col gap-3">
                     <Button 
-                      variant="primary"
+                      variant="default"
                       className="flex items-center justify-center gap-2"
                     >
                       <Download className="h-4 w-4" />

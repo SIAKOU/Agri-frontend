@@ -39,6 +39,8 @@ export default function UsersPage() {
           is_active: true,
           is_verified: true,
           language: 'fr',
+          region: 'Maritime',
+          prefecture: 'Golfe',
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
           last_login: new Date().toISOString()
@@ -52,6 +54,8 @@ export default function UsersPage() {
           is_active: true,
           is_verified: true,
           language: 'fr',
+          region: 'Plateaux',
+          prefecture: 'Haho',
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
           last_login: new Date().toISOString()

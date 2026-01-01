@@ -19,7 +19,7 @@ import {
   ZoomIn,
   ZoomOut
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { AppLayout } from "@/components/layout/AppLayout";
 
 export default function Workflows() {
@@ -152,7 +152,7 @@ export default function Workflows() {
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6">
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">Workflows</h2>
-                <Button variant="primary">
+                <Button variant="default">
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
@@ -296,7 +296,7 @@ export default function Workflows() {
                   
                   {isEditing ? (
                     <Button 
-                      variant="primary" 
+                      variant="default" 
                       onClick={handleSaveWorkflow}
                       className="flex items-center gap-2"
                     >
@@ -546,15 +546,15 @@ export default function Workflows() {
                             Type
                           </label>
                           <select className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-transparent">
-                            <option>Trigger</option>
-                            <option>Action</option>
-                            <option>Condition</option>
-                            <option>Data</option>
+                            <SelectItem value="Trigger">Trigger</SelectItem>
+                            <SelectItem value="Action">Action</SelectItem>
+                            <SelectItem value="Condition">Condition</SelectItem>
+                            <SelectItem value="Data">Data</SelectItem>
                           </select>
                         </div>
                         
                         <div className="flex gap-3 pt-2">
-                          <Button variant="primary">
+                          <Button variant="default">
                             Appliquer
                           </Button>
                           <Button variant="secondary">

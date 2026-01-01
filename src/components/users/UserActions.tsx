@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/Modal';
-import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import type { User } from '@/types/user';
 import { 
   Edit, 
@@ -165,40 +165,34 @@ export function UserActions({ user, onUserUpdate, onUserDelete }: UserActionsPro
       >
         <div className="space-y-4">
           <Input
-            label="Full Name"
             value={editForm.full_name}
-            onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditForm({ ...editForm, full_name: e.target.value })}
           />
           
           <Input
-            label="Email"
             type="email"
             value={editForm.email}
-            onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditForm({ ...editForm, email: e.target.value })}
           />
           
           <Input
-            label="Phone Number"
             value={editForm.phone_number}
-            onChange={(e) => setEditForm({ ...editForm, phone_number: e.target.value })}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditForm({ ...editForm, phone_number: e.target.value })}
           />
           
           <Input
-            label="Organization"
             value={editForm.organization}
-            onChange={(e) => setEditForm({ ...editForm, organization: e.target.value })}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditForm({ ...editForm, organization: e.target.value })}
           />
           
           <Input
-            label="Country"
             value={editForm.country}
-            onChange={(e) => setEditForm({ ...editForm, country: e.target.value })}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditForm({ ...editForm, country: e.target.value })}
           />
           
           <Select
-            label="Role"
             value={editForm.role}
-            onChange={(e) => setEditForm({ ...editForm, role: e.target.value as any })}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setEditForm({ ...editForm, role: e.target.value as any })}
             options={[
               { value: 'admin', label: 'Administrator' },
               { value: 'analyst', label: 'Analyst' },
@@ -231,9 +225,8 @@ export function UserActions({ user, onUserUpdate, onUserDelete }: UserActionsPro
           </div>
           
           <Select
-            label="New Role"
             value={roleForm}
-            onChange={(e) => setRoleForm(e.target.value as any)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setRoleForm(e.target.value as any)}
             options={[
               { value: 'admin', label: 'Administrator' },
               { value: 'analyst', label: 'Analyst' },

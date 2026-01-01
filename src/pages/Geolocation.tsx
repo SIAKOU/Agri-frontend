@@ -47,7 +47,6 @@ const Geolocation: React.FC = () => {
               markers={markers}
               onMapClick={handleMapClick}
               height="500px"
-              ariaLabel="Interactive map of Paris, France"
             />
           </div>
 

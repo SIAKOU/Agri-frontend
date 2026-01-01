@@ -1,8 +1,9 @@
+import { togoRegions } from '@/types/togo';
 import { useEffect, useState } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Select } from '@/components/ui/Select'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Loader } from '@/components/ui/Loader'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, PieChart, Pie, Cell } from 'recharts'
 import {
@@ -20,14 +21,16 @@ import {
 interface ProductionRow {
   year: number
   production_tonnes: number
-  country_name: string
+  region_name: string
+  prefecture_name: string
   crop_name: string
   yield_per_hectare?: number
   area_hectares?: number
 }
 
 interface AnalyticsFilter {
-  country: string
+  region: string
+  prefecture: string
   crop: string
   yearFrom: number
   yearTo: number
@@ -46,7 +49,8 @@ export default function AnalyticsPage() {
   const [activeView, setActiveView] = useState<'table' | 'charts'>('charts')
   
   const [filters, setFilters] = useState<AnalyticsFilter>({
-    country: 'all',
+    region: 'all',
+    prefecture: 'all',
     crop: 'all',
     yearFrom: 2020,
     yearTo: 2024,
@@ -64,32 +68,25 @@ export default function AnalyticsPage() {
       await new Promise(resolve => setTimeout(resolve, 1000))
       
       // Generate mock data based on filters
-      const mockData: ProductionRow[] = [
-        { year: 2020, production_tonnes: 850000, country_name: 'Togo', crop_name: 'Maïs', yield_per_hectare: 2.1, area_hectares: 400000 },
-        { year: 2021, production_tonnes: 920000, country_name: 'Togo', crop_name: 'Maïs', yield_per_hectare: 2.3, area_hectares: 400000 },
-        { year: 2022, production_tonnes: 980000, country_name: 'Togo', crop_name: 'Maïs', yield_per_hectare: 2.45, area_hectares: 400000 },
-        { year: 2023, production_tonnes: 1050000, country_name: 'Togo', crop_name: 'Maïs', yield_per_hectare: 2.6, area_hectares: 403000 },
-        { year: 2024, production_tonnes: 1120000, country_name: 'Togo', crop_name: 'Maïs', yield_per_hectare: 2.8, area_hectares: 400000 },
-        
-        { year: 2020, production_tonnes: 1200000, country_name: 'Ghana', crop_name: 'Maïs', yield_per_hectare: 1.9, area_hectares: 630000 },
-        { year: 2021, production_tonnes: 1350000, country_name: 'Ghana', crop_name: 'Maïs', yield_per_hectare: 2.1, area_hectares: 642000 },
-        { year: 2022, production_tonnes: 1420000, country_name: 'Ghana', crop_name: 'Maïs', yield_per_hectare: 2.2, area_hectares: 645000 },
-        { year: 2023, production_tonnes: 1580000, country_name: 'Ghana', crop_name: 'Maïs', yield_per_hectare: 2.45, area_hectares: 645000 },
-        { year: 2024, production_tonnes: 1650000, country_name: 'Ghana', crop_name: 'Maïs', yield_per_hectare: 2.55, area_hectares: 647000 },
-        
-        { year: 2020, production_tonnes: 650000, country_name: 'Bénin', crop_name: 'Maïs', yield_per_hectare: 2.0, area_hectares: 325000 },
-        { year: 2021, production_tonnes: 700000, country_name: 'Bénin', crop_name: 'Maïs', yield_per_hectare: 2.15, area_hectares: 325000 },
-        { year: 2022, production_tonnes: 750000, country_name: 'Bénin', crop_name: 'Maïs', yield_per_hectare: 2.3, area_hectares: 326000 },
-        { year: 2023, production_tonnes: 820000, country_name: 'Bénin', crop_name: 'Maïs', yield_per_hectare: 2.5, area_hectares: 328000 },
-        { year: 2024, production_tonnes: 880000, country_name: 'Bénin', crop_name: 'Maïs', yield_per_hectare: 2.7, area_hectares: 325000 }
-      ]
+      const mockData: ProductionRow[] = togoRegions.flatMap(region => 
+        region.prefectures.flatMap(prefecture => 
+          [
+            { year: 2020, production_tonnes: 50000 + Math.random() * 20000, region_name: region.name, prefecture_name: prefecture.name, crop_name: 'Maïs', yield_per_hectare: 1.5 + Math.random(), area_hectares: 30000 + Math.random() * 5000 },
+            { year: 2021, production_tonnes: 52000 + Math.random() * 20000, region_name: region.name, prefecture_name: prefecture.name, crop_name: 'Maïs', yield_per_hectare: 1.6 + Math.random(), area_hectares: 31000 + Math.random() * 5000 },
+            { year: 2022, production_tonnes: 55000 + Math.random() * 20000, region_name: region.name, prefecture_name: prefecture.name, crop_name: 'Maïs', yield_per_hectare: 1.7 + Math.random(), area_hectares: 32000 + Math.random() * 5000 },
+            { year: 2023, production_tonnes: 58000 + Math.random() * 20000, region_name: region.name, prefecture_name: prefecture.name, crop_name: 'Maïs', yield_per_hectare: 1.8 + Math.random(), area_hectares: 33000 + Math.random() * 5000 },
+            { year: 2024, production_tonnes: 61000 + Math.random() * 20000, region_name: region.name, prefecture_name: prefecture.name, crop_name: 'Maïs', yield_per_hectare: 1.9 + Math.random(), area_hectares: 34000 + Math.random() * 5000 },
+          ]
+        )
+      )
       
       // Filter data based on filters
       let filteredData = mockData.filter(item => {
-        const countryMatch = filters.country === 'all' || item.country_name === filters.country
+        const regionMatch = filters.region === 'all' || item.region_name === filters.region
+        const prefectureMatch = filters.prefecture === 'all' || item.prefecture_name === filters.prefecture
         const cropMatch = filters.crop === 'all' || item.crop_name === filters.crop
         const yearMatch = item.year >= filters.yearFrom && item.year <= filters.yearTo
-        return countryMatch && cropMatch && yearMatch
+        return regionMatch && prefectureMatch && cropMatch && yearMatch
       })
       
       setData(filteredData)
@@ -112,20 +109,20 @@ export default function AnalyticsPage() {
       
       setChartData(yearlyData.sort((a, b) => a.year - b.year))
       
-      // Generate pie data for country distribution
-      const countryTotals = filteredData.reduce((acc, item) => {
-        acc[item.country_name] = (acc[item.country_name] || 0) + item.production_tonnes
+      // Generate pie data for region distribution
+      const regionTotals = filteredData.reduce((acc, item) => {
+        acc[item.region_name] = (acc[item.region_name] || 0) + item.production_tonnes
         return acc
       }, {} as Record<string, number>)
       
-      setPieData(Object.entries(countryTotals).map(([name, value]) => ({ name, value })))
+      setPieData(Object.entries(regionTotals).map(([name, value]) => ({ name, value })))
       
       // Calculate summary
       setSummary({
         total_production_tonnes: filteredData.reduce((sum, item) => sum + item.production_tonnes, 0),
         data_points: filteredData.length,
         avg_yield: filteredData.reduce((sum, item) => sum + (item.yield_per_hectare || 0), 0) / filteredData.length,
-        countries: [...new Set(filteredData.map(item => item.country_name))].length,
+        regions: [...new Set(filteredData.map(item => item.region_name))].length,
         years_covered: filters.yearTo - filters.yearFrom + 1
       })
       
@@ -214,57 +211,90 @@ export default function AnalyticsPage() {
               <h2 className="text-lg font-semibold text-gray-900">Filtres</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+
               <Select
-                label="Pays"
-                value={filters.country}
-                onChange={(e) => handleFilterChange('country', e.target.value)}
-                options={[
-                  { value: 'all', label: 'Tous les pays' },
-                  { value: 'Togo', label: 'Togo' },
-                  { value: 'Ghana', label: 'Ghana' },
-                  { value: 'Bénin', label: 'Bénin' },
-                  { value: 'Nigeria', label: 'Nigeria' },
-                  { value: 'Burkina Faso', label: 'Burkina Faso' }
-                ]}
-              />
+                value={filters.region}
+                onValueChange={(value) => handleFilterChange('region', value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Region" />
+                </SelectTrigger>
+                <SelectContent>
+                  {[
+                    { value: 'all', label: 'Toutes les régions' },
+                    ...togoRegions.map(r => ({ value: r.name, label: r.name }))
+                  ].map(option => (
+                    <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Select
-                label="Culture"
+                value={filters.prefecture}
+                onValueChange={(value) => handleFilterChange('prefecture', value)}
+                disabled={filters.region === 'all'}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Prefecture" />
+                </SelectTrigger>
+                <SelectContent>
+                  {[
+                    { value: 'all', label: 'Toutes les préfectures' },
+                    ...(togoRegions.find(r => r.name === filters.region)?.prefectures.map(p => ({ value: p.name, label: p.name })) || [])
+                  ].map(option => (
+                    <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
                 value={filters.crop}
-                onChange={(e) => handleFilterChange('crop', e.target.value)}
-                options={[
-                  { value: 'all', label: 'Toutes les cultures' },
-                  { value: 'Maïs', label: 'Maïs' },
-                  { value: 'Riz', label: 'Riz' },
-                  { value: 'Sorgho', label: 'Sorgho' },
-                  { value: 'Manioc', label: 'Manioc' }
-                ]}
-              />
+                onValueChange={(value) => handleFilterChange('crop', value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Crop" />
+                </SelectTrigger>
+                <SelectContent>
+                  {[
+                    { value: 'all', label: 'Toutes les cultures' },
+                    { value: 'Maïs', label: 'Maïs' },
+                    { value: 'Riz', label: 'Riz' },
+                    { value: 'Sorgho', label: 'Sorgho' },
+                    { value: 'Manioc', label: 'Manioc' }
+                  ].map(option => (
+                    <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <Input
-                label="Année de début"
                 type="number"
                 value={filters.yearFrom}
-                onChange={(e) => handleFilterChange('yearFrom', parseInt(e.target.value))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleFilterChange('yearFrom', parseInt(e.target.value))}
                 min={2015}
                 max={2024}
               />
               <Input
-                label="Année de fin"
                 type="number"
                 value={filters.yearTo}
-                onChange={(e) => handleFilterChange('yearTo', parseInt(e.target.value))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleFilterChange('yearTo', parseInt(e.target.value))}
                 min={2015}
                 max={2024}
               />
               <Select
-                label="Métrique"
                 value={filters.metric}
-                onChange={(e) => handleFilterChange('metric', e.target.value)}
-                options={[
-                  { value: 'production', label: 'Production' },
-                  { value: 'yield', label: 'Rendement' },
-                  { value: 'area', label: 'Surface' }
-                ]}
-              />
+                onValueChange={(value) => handleFilterChange('metric', value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Metric" />
+                </SelectTrigger>
+                <SelectContent>
+                  {[
+                    { value: 'production', label: 'Production' },
+                    { value: 'yield', label: 'Rendement' },
+                    { value: 'area', label: 'Surface' }
+                  ].map(option => (
+                    <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
@@ -313,9 +343,9 @@ export default function AnalyticsPage() {
                   <div className="flex items-center space-x-3">
                     <Globe className="w-8 h-8 text-purple-600" />
                     <div>
-                      <p className="text-sm font-medium text-gray-600">Pays Analysés</p>
+                      <p className="text-sm font-medium text-gray-600">Régions Analysées</p>
                       <p className="text-2xl font-bold text-gray-900">
-                        {summary.countries || 0}
+                        {summary.regions || 0}
                       </p>
                     </div>
                   </div>
@@ -383,9 +413,9 @@ export default function AnalyticsPage() {
                     </div>
                   </div>
 
-                  {/* Country Distribution */}
+                  {/* Region Distribution */}
                   <div className="bg-white p-6 rounded-lg shadow">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-6">Répartition par Pays</h3>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-6">Répartition par Région</h3>
                     <div className="h-80">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
@@ -424,7 +454,10 @@ export default function AnalyticsPage() {
                             Année
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Pays
+                            Région
+                          </th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Préfecture
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Culture
@@ -443,7 +476,7 @@ export default function AnalyticsPage() {
                       <tbody className="bg-white divide-y divide-gray-200">
                         {data.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
+                            <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
                               Aucune donnée disponible avec les filtres actuels
                             </td>
                           </tr>
@@ -454,7 +487,10 @@ export default function AnalyticsPage() {
                                 {row.year}
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                {row.country_name}
+                                {row.region_name}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {row.prefecture_name}
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                 {row.crop_name}

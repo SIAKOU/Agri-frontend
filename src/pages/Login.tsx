@@ -2,8 +2,8 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { login } from "@/services/auth";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   ShieldCheck,
   Eye,
@@ -261,9 +261,8 @@ export default function LoginPage() {
               <form onSubmit={onSubmit} className="space-y-6">
                 <div className="space-y-5">
                   <Input
-                    label="Nom d'utilisateur ou email"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
                     autoComplete="username"
                     required
                     placeholder="entrez votre identifiant"
@@ -273,10 +272,9 @@ export default function LoginPage() {
 
                   <div className="relative">
                     <Input
-                      label="Mot de passe"
                       type={showPassword ? "text" : "password"}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
                       autoComplete="current-password"
                       required
                       placeholder="••••••••"

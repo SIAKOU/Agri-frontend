@@ -1,4 +1,4 @@
-import { Select } from '@/components/ui/Select';
+import { Select } from '@/components/ui/select';
 
 interface UserFilterProps {
   roleFilter: string;
@@ -17,7 +17,7 @@ export function UserFilter({
     <div className="flex flex-col sm:flex-row gap-4">
       <Select
         value={roleFilter}
-        onChange={(e) => onRoleFilterChange(e.target.value)}
+        onValueChange={(value) => onRoleFilterChange(value)}
         options={[ 
           { value: 'all', label: 'Tous les rôles' },
           { value: 'admin', label: 'Administrateur' },
@@ -29,7 +29,7 @@ export function UserFilter({
       />
       <Select
         value={statusFilter}
-        onChange={(e) => onStatusFilterChange(e.target.value)}
+        onValueChange={(value) => onStatusFilterChange(value)}
         options={[ 
           { value: 'all', label: 'Tous les statuts' },
           { value: 'active', label: 'Actif' },

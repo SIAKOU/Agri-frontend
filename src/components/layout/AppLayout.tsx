@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTheme } from "@/hooks/useTheme";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { logout } from "@/services/auth";
 import { useAuthStore } from "@/store/auth";
 import {
@@ -668,7 +668,7 @@ export function AppLayout({ children }: PropsWithChildren) {
                 </div>
               ) : (
                 <Link to="/login">
-                  <Button variant="primary" className="rounded-lg">
+                  <Button variant="default" className="rounded-lg">
                     Se connecter
                   </Button>
                 </Link>
@@ -705,9 +705,8 @@ export function AppLayout({ children }: PropsWithChildren) {
           <button 
             className="group relative w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/25 transition-all duration-300 group-hover:scale-110 group-hover:shadow-blue-500/40"
             title="Aide rapide"
-            aria-label="Aide rapide"
           >
-            <HelpCircle className="h-5 w-5 text-white" aria-hidden="true" />
+            <HelpCircle className="h-5 w-5 text-white" />
           </button>
         </div>
       </div>

@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/Modal'
-import { Select } from '@/components/ui/Select'
+import { Select } from '@/components/ui/select'
 import { Table, THead, TBody, TR, TH, TD } from '@/components/ui/Table'
 import { Loader } from '@/components/ui/Loader'
 import { api } from '@/services/api'
@@ -275,7 +275,7 @@ export default function APIKeysPage() {
     if (statusCode >= 400 && statusCode < 500) return 'text-yellow-600'
     if (statusCode >= 500) return 'text-red-600'
     return 'text-gray-600'
-  }
+    }
 
   const getMethodColor = (method: string) => {
     switch (method) {
@@ -303,10 +303,10 @@ export default function APIKeysPage() {
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">Gestion des Clés API</h1>
                 <p className="text-gray-600 mt-1">
-                  Créez et gérez vos clés API pour l'accès programmatique
+                  Créez et gérez vos clés API pour l\'accès programmatique
                 </p>
               </div>
-              <Button variant="primary" onClick={() => setShowCreateModal(true)}>
+              <Button variant="default" onClick={() => setShowCreateModal(true)}>
                 <PlusIcon className="w-5 h-5 mr-2" />
                 Nouvelle Clé API
               </Button>
@@ -333,7 +333,7 @@ export default function APIKeysPage() {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-600">Clés Actives</p>
                   <p className="text-2xl font-semibold text-gray-900">
-                    {apiKeys.filter(k => k.is_active).length}
+                    {Array.isArray(apiKeys) ? apiKeys.filter(k => k.is_active).length : 0}
                   </p>
                 </div>
               </div>
@@ -345,7 +345,7 @@ export default function APIKeysPage() {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-600">Requêtes Totales</p>
                   <p className="text-2xl font-semibold text-gray-900">
-                    {apiKeys.reduce((sum, k) => sum + k.usage_count, 0).toLocaleString()}
+                    {Array.isArray(apiKeys) ? apiKeys.reduce((sum, k) => sum + k.usage_count, 0).toLocaleString() : '0'}
                   </p>
                 </div>
               </div>
@@ -357,7 +357,7 @@ export default function APIKeysPage() {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-600">Clés Expirées</p>
                   <p className="text-2xl font-semibold text-gray-900">
-                    {apiKeys.filter(k => k.expires_at && isExpired(k.expires_at)).length}
+                    {Array.isArray(apiKeys) ? apiKeys.filter(k => k.expires_at && isExpired(k.expires_at)).length : 0}
                   </p>
                 </div>
               </div>
@@ -380,21 +380,29 @@ export default function APIKeysPage() {
               </div>
             </div>
             <div className="h-64 flex items-end justify-between space-x-2">
-              {usage.map((day, index) => (
-                <div key={index} className="flex flex-col items-center flex-1">
-                  <div className="w-full bg-blue-200 rounded-t relative" style={{ 
-                    height: `${Math.max(day.requests / Math.max(...usage.map(u => u.requests)) * 200, 5)}px` 
-                  }}>
-                    <div className="w-full bg-blue-500 rounded-t absolute bottom-0" style={{
-                      height: `${Math.max(day.requests / Math.max(...usage.map(u => u.requests)) * 200, 5)}px`
-                    }} />
+              {Array.isArray(usage) && usage.length > 0 ? usage.map((day, index) => {
+                const maxRequests = Math.max(...usage.map(u => u.requests));
+                const height = maxRequests > 0 ? (day.requests / maxRequests) * 200 : 5; // Ensure minimum height even for 0 requests
+                return (
+                  <div key={index} className="flex flex-col items-center flex-1">
+                    <div className="w-full bg-blue-200 rounded-t relative" style={{ 
+                      height: `${Math.max(height, 5)}px` // Ensure a minimum height of 5px
+                    }}>
+                      <div className="w-full bg-blue-500 rounded-t absolute bottom-0" style={{
+                        height: `${Math.max(height, 5)}px`
+                      }} />
+                    </div>
+                    <div className="text-xs text-gray-500 mt-2">
+                      {new Date(day.date).toLocaleDateString('fr-FR', { weekday: 'short' })}
+                    </div>
+                    <div className="text-xs font-medium">{day.requests}</div>
                   </div>
-                  <div className="text-xs text-gray-500 mt-2">
-                    {new Date(day.date).toLocaleDateString('fr-FR', { weekday: 'short' })}
-                  </div>
-                  <div className="text-xs font-medium">{day.requests}</div>
+                )
+              }) : (
+                <div className="flex justify-center items-center h-full w-full text-gray-500">
+                  Aucune donnée d\'utilisation disponible.
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
@@ -418,135 +426,147 @@ export default function APIKeysPage() {
                     <TH>Utilisation</TH>
                     <TH>Actions</TH>
                   </TR>
-                </THead>
-                <TBody>
-                  {apiKeys.length === 0 ? (
-                    <TR>
-                      <TD>
-                        <div className="text-center py-8 text-gray-500">
-                          Aucune clé API trouvée
-                        </div>
-                      </TD>
-                    </TR>
-                  ) : (
-                    apiKeys.map((apiKey) => (
-                      <TR key={apiKey.id}>
-                        <TD>
-                          <div>
-                            <div className="font-medium text-gray-900">{apiKey.name}</div>
-                            <div className="text-sm text-gray-500">ID: {apiKey.id}</div>
-                          </div>
-                        </TD>
-                        <TD>
-                          <div className="flex items-center space-x-2">
-                            <code className="text-sm bg-gray-100 px-2 py-1 rounded font-mono">
-                              {visibleKeys.has(apiKey.id) ? apiKey.key : maskKey(apiKey.key)}
-                            </code>
-                            <Button
-                              className="text-sm px-2 py-1"
-                              variant="secondary"
-                              onClick={() => toggleKeyVisibility(apiKey.id)}
-                            >
-                              {visibleKeys.has(apiKey.id) ? (
-                                <EyeSlashIcon className="w-4 h-4" />
-                              ) : (
-                                <EyeIcon className="w-4 h-4" />
-                              )}
-                            </Button>
-                            <Button
-                              className="text-sm px-2 py-1"
-                              variant="secondary"
-                              onClick={() => copyToClipboard(apiKey.key)}
-                            >
-                              <DocumentDuplicateIcon className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </TD>
-                        <TD>
-                          <div className="space-y-1">
-                            <div className="flex items-center">
-                              {apiKey.is_active ? (
-                                <>
-                                  <CheckCircleIcon className="w-4 h-4 text-green-500 mr-1" />
-                                  <span className="text-green-700 text-sm">Active</span>
-                                </>
-                              ) : (
-                                <>
-                                  <ExclamationTriangleIcon className="w-4 h-4 text-red-500 mr-1" />
-                                  <span className="text-red-700 text-sm">Inactive</span>
-                                </>
-                              )}
-                            </div>
-                            {apiKey.expires_at && (
-                              <div className="flex items-center">
-                                <ClockIcon className="w-4 h-4 text-gray-400 mr-1" />
-                                <span className={`text-sm ${
-                                  isExpired(apiKey.expires_at) ? 'text-red-600' : 'text-gray-600'
-                                }`}>
-                                  {isExpired(apiKey.expires_at) ? 'Expirée' : `Expire le ${formatDate(apiKey.expires_at)}`}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </TD>
-                        <TD>
-                          <div className="space-y-1">
-                            {apiKey.permissions.slice(0, 2).map(permission => (
-                              <span
-                                key={permission}
-                                className="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full mr-1"
-                              >
-                                {getPermissionLabel(permission)}
-                              </span>
-                            ))}
-                            {apiKey.permissions.length > 2 && (
-                              <span className="text-xs text-gray-500">
-                                +{apiKey.permissions.length - 2} autres
-                              </span>
-                            )}
-                          </div>
-                        </TD>
-                        <TD>
-                          <div className="text-sm">
-                            <div>{apiKey.usage_count.toLocaleString()} requêtes</div>
-                            <div className="text-gray-500">Limite: {apiKey.rate_limit}/min</div>
-                            {apiKey.last_used_at && (
-                              <div className="text-gray-500">
-                                Dernière utilisation: {formatDate(apiKey.last_used_at)}
-                              </div>
-                            )}
-                          </div>
-                        </TD>
-                        <TD>
-                          <div className="flex space-x-2">
-                            <Button
-                              className="text-sm px-2 py-1"
-                              variant="secondary"
-                              onClick={() => viewLogs(apiKey)}
-                            >
-                              <ListIcon className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              className={`text-sm px-2 py-1 ${apiKey.is_active ? "text-red-600 border-red-600 hover:bg-red-50" : ""}`}
-                              variant={apiKey.is_active ? "secondary" : "primary"}
-                              onClick={() => toggleKeyStatus(apiKey.id, apiKey.is_active)}
-                            >
-                              {apiKey.is_active ? 'Désactiver' : 'Activer'}
-                            </Button>
-                            <Button
-                              className="text-sm px-2 py-1 text-red-600 border-red-600 hover:bg-red-50"
-                              variant="secondary"
-                              onClick={() => revokeAPIKey(apiKey.id)}
-                            >
-                              <TrashIcon className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </TD>
-                      </TR>
-                    ))
-                  )}
-                </TBody>
-              </Table>
+                </THead><TBody>
+                                  {(() => {
+                                    if (!Array.isArray(apiKeys)) {
+                                      return (
+                                        <TR>
+                                          <TD colSpan={6}>
+                                            <div className="text-center py-8 text-gray-500">
+                                              Erreur de chargement des clés API.
+                                            </div>
+                                          </TD>
+                                        </TR>
+                                      );
+                                    }
+                                    if (apiKeys.length === 0) {
+                                      return (
+                                        <TR>
+                                          <TD colSpan={6}>
+                                            <div className="text-center py-8 text-gray-500">
+                                              Aucune clé API trouvée
+                                            </div>
+                                          </TD>
+                                        </TR>
+                                      );
+                                    }
+                                    return apiKeys.map((apiKey) => (
+                                      <TR key={apiKey.id}>
+                                        <TD>
+                                          <div>
+                                            <div className="font-medium text-gray-900">{apiKey.name}</div>
+                                            <div className="text-sm text-gray-500">ID: {apiKey.id}</div>
+                                          </div>
+                                        </TD>
+                                        <TD>
+                                          <div className="flex items-center space-x-2">
+                                            <code className="text-sm bg-gray-100 px-2 py-1 rounded font-mono">
+                                              {visibleKeys.has(apiKey.id) ? apiKey.key : maskKey(apiKey.key)}
+                                            </code>
+                                            <Button
+                                              className="text-sm px-2 py-1"
+                                              variant="secondary"
+                                              onClick={() => toggleKeyVisibility(apiKey.id)}
+                                            >
+                                              {visibleKeys.has(apiKey.id) ? (
+                                                <EyeSlashIcon className="w-4 h-4" />
+                                              ) : (
+                                                <EyeIcon className="w-4 h-4" />
+                                              )}
+                                            </Button>
+                                            <Button
+                                              className="text-sm px-2 py-1"
+                                              variant="secondary"
+                                              onClick={() => copyToClipboard(apiKey.key)}
+                                            >
+                                              <DocumentDuplicateIcon className="w-4 h-4" />
+                                            </Button>
+                                          </div>
+                                        </TD>
+                                        <TD>
+                                          <div className="space-y-1">
+                                            <div className="flex items-center">
+                                              {apiKey.is_active ? (
+                                                <>
+                                                  <CheckCircleIcon className="w-4 h-4 text-green-500 mr-1" />
+                                                  <span className="text-green-700 text-sm">Active</span>
+                                                </>
+                                              ) : (
+                                                <>
+                                                  <ExclamationTriangleIcon className="w-4 h-4 text-red-500 mr-1" />
+                                                  <span className="text-red-700 text-sm">Inactive</span>
+                                                </>
+                                              )}
+                                            </div>
+                                            {apiKey.expires_at && (
+                                              <div className="flex items-center">
+                                                <ClockIcon className="w-4 h-4 text-gray-400 mr-1" />
+                                                <span className={`text-sm ${
+                                                  isExpired(apiKey.expires_at) ? 'text-red-600' : 'text-gray-600'
+                                                }`}>
+                                                  {isExpired(apiKey.expires_at) ? 'Expirée' : `Expire le ${formatDate(apiKey.expires_at)}`}
+                                                </span>
+                                              </div>
+                                            )}
+                                          </div>
+                                        </TD>
+                                        <TD>
+                                          <div className="space-y-1">
+                                            {apiKey.permissions.slice(0, 2).map(permission => (
+                                              <span
+                                                key={permission}
+                                                className="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full mr-1"
+                                              >
+                                                {getPermissionLabel(permission)}
+                                              </span>
+                                            ))}
+                                            {apiKey.permissions.length > 2 && (
+                                              <span className="text-xs text-gray-500">
+                                                +{apiKey.permissions.length - 2} autres
+                                              </span>
+                                            )}
+                                          </div>
+                                        </TD>
+                                        <TD>
+                                          <div className="text-sm">
+                                            <div>{apiKey.usage_count.toLocaleString()} requêtes</div>
+                                            <div className="text-gray-500">Limite: {apiKey.rate_limit}/min</div>
+                                            {apiKey.last_used_at && (
+                                              <div className="text-gray-500">
+                                                Dernière utilisation: {formatDate(apiKey.last_used_at)}
+                                              </div>
+                                            )}
+                                          </div>
+                                        </TD>
+                                        <TD>
+                                          <div className="flex space-x-2">
+                                            <Button
+                                              className="text-sm px-2 py-1"
+                                              variant="secondary"
+                                              onClick={() => viewLogs(apiKey)}
+                                            >
+                                              <ListIcon className="w-4 h-4" />
+                                            </Button>
+                                            <Button
+                                              className={`text-sm px-2 py-1 ${apiKey.is_active ? "text-red-600 border-red-600 hover:bg-red-50" : ""}`}
+                                              variant={apiKey.is_active ? "secondary" : "default"}
+                                              onClick={() => toggleKeyStatus(apiKey.id, apiKey.is_active)}
+                                            >
+                                              {apiKey.is_active ? 'Désactiver' : 'Activer'}
+                                            </Button>
+                                            <Button
+                                              className="text-sm px-2 py-1 text-red-600 border-red-600 hover:bg-red-50"
+                                              variant="secondary"
+                                              onClick={() => revokeAPIKey(apiKey.id)}
+                                            >
+                                              <TrashIcon className="w-4 h-4" />
+                                            </Button>
+                                          </div>
+                                        </TD>
+                                      </TR>
+                                    ));
+                                  })()}
+                                </TBody>              </Table>
             </div>
           )}
         </div>
@@ -559,28 +579,25 @@ export default function APIKeysPage() {
         >
           <div className="space-y-6">
             <Input
-              label="Nom de la clé"
               value={keyForm.name}
-              onChange={(e) => setKeyForm({ ...keyForm, name: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setKeyForm({ ...keyForm, name: e.target.value })}
               placeholder="Ex: Application Mobile, Script de Backup"
               required
             />
             
             <div className="grid grid-cols-2 gap-4">
               <Input
-                label="Expiration (jours)"
                 type="number"
                 value={keyForm.expires_days.toString()}
-                onChange={(e) => setKeyForm({ ...keyForm, expires_days: parseInt(e.target.value) })}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setKeyForm({ ...keyForm, expires_days: parseInt(e.target.value) })}
                 min="1"
                 max="3650"
               />
               
               <Input
-                label="Limite de taux (req/min)"
                 type="number"
                 value={keyForm.rate_limit.toString()}
-                onChange={(e) => setKeyForm({ ...keyForm, rate_limit: parseInt(e.target.value) })}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setKeyForm({ ...keyForm, rate_limit: parseInt(e.target.value) })}
                 min="1"
                 max="10000"
               />
@@ -596,7 +613,7 @@ export default function APIKeysPage() {
                     <input
                       type="checkbox"
                       checked={keyForm.permissions.includes(permission.id)}
-                      onChange={(e) => {
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                         if (e.target.checked) {
                           setKeyForm({
                             ...keyForm,
@@ -624,7 +641,7 @@ export default function APIKeysPage() {
               <div className="flex">
                 <ExclamationTriangleIcon className="w-5 h-5 text-yellow-400 mr-2" />
                 <div className="text-sm text-yellow-700">
-                  <strong>Important:</strong> La clé API ne sera affichée qu'une seule fois après création.
+                  <strong>Important:</strong> La clé API ne sera affichée qu\'une seule fois après création.
                   Assurez-vous de la copier et de la stocker en sécurité.
                 </div>
               </div>
@@ -685,7 +702,7 @@ export default function APIKeysPage() {
 
             <div className="flex justify-end pt-4">
               <Button onClick={() => setShowKeyModal(false)}>
-                J'ai copié ma clé
+                J\'ai copié ma clé
               </Button>
             </div>
           </div>
@@ -695,7 +712,7 @@ export default function APIKeysPage() {
         <Modal
           open={showLogsModal}
           onClose={() => setShowLogsModal(false)}
-          title={`Journal d'utilisation - ${selectedApiKey?.name || 'Clé API'}`}
+          title={`Journal d\'utilisation - ${selectedApiKey?.name || 'Clé API'}`}
         >
           <div className="space-y-4">
             {selectedApiKey && (
@@ -716,16 +733,14 @@ export default function APIKeysPage() {
             {/* Filters */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Input
-                label="Endpoint"
                 value={logFilter.endpoint}
-                onChange={(e) => setLogFilter({...logFilter, endpoint: e.target.value})}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLogFilter({...logFilter, endpoint: e.target.value})}
                 placeholder="/api/v1/..."
               />
               
               <Select
-                label="Statut"
                 value={logFilter.status}
-                onChange={(e: any) => setLogFilter({...logFilter, status: e.target.value})}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLogFilter({...logFilter, status: e.target.value})}
                 options={[
                   { value: 'all', label: 'Tous les statuts' },
                   { value: '2xx', label: 'Succès (2xx) '},
@@ -735,9 +750,8 @@ export default function APIKeysPage() {
               />
               
               <Select
-                label="Période"
                 value={logFilter.dateRange}
-                onChange={(e: any) => setLogFilter({...logFilter, dateRange: e.target.value})}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLogFilter({...logFilter, dateRange: e.target.value})}
                 options={[
                   { value: '1d', label: 'Dernières 24h' },
                   { value: '7d', label: '7 derniers jours' },
@@ -769,7 +783,7 @@ export default function APIKeysPage() {
                       <TR>
                         <TD>
                           <div className="text-center py-8 text-gray-500">
-                            Aucun journal d'utilisation trouvé
+                            Aucun journal d\'utilisation trouvé
                           </div>
                         </TD>
                       </TR>

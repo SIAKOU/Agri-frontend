@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import Map from '../components/ui/Map';
 
 const MinimalGeolocation: React.FC = () => {
+  const [mapCenter] = useState<[number, number]>([51.505, -0.09]);
+  const [zoom] = useState<number>(13);
   const [markers, setMarkers] = useState<Array<{ position: [number, number]; title?: string }>>([]);
 
   const handleMapClick = (latlng: { lat: number; lng: number }) => {
@@ -17,8 +19,8 @@ const MinimalGeolocation: React.FC = () => {
       <h1>Minimal Geolocation Test</h1>
       <div style={{ height: '500px', border: '1px solid #ccc' }}>
         <Map 
-          center={[51.505, -0.09]} 
-          zoom={13}
+          center={mapCenter} 
+          zoom={zoom}
           markers={markers}
           onMapClick={handleMapClick}
           height="100%"

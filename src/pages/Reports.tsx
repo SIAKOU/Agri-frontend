@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/Modal'
-import { Select } from '@/components/ui/Select'
+import { Select } from '@/components/ui/select'
 import { Loader } from '@/components/ui/Loader'
 import { api } from '@/services/api'
 import { downloadBlob } from '@/utils/download'
@@ -409,7 +409,7 @@ export default function ReportsPage() {
                   <CalendarDaysIcon className="w-5 h-5 mr-2" />
                   Planifier
                 </Button>
-                <Button variant="primary" onClick={() => setShowCreateModal(true)}>
+                <Button variant="default" onClick={() => setShowCreateModal(true)}>
                   <DocumentChartBarIcon className="w-5 h-5 mr-2" />
                   Nouveau Rapport
                 </Button>
@@ -475,7 +475,7 @@ export default function ReportsPage() {
           {/* Filters */}
           <div className="mb-6 flex flex-wrap justify-between items-center gap-4">
             <div className="flex flex-wrap gap-4">
-              <Select value={filter} onChange={(e) => setFilter(e.target.value)}
+              <Select value={filter} onValueChange={(value) => setFilter(value)}
                 options={[
                   { value: 'all', label: 'Tous les rapports' },
                   { value: 'completed', label: 'Terminés' },
@@ -519,7 +519,7 @@ export default function ReportsPage() {
                       <label className="block text-xs font-medium text-gray-700 mb-1">Champ</label>
                       <Input
                         value={filter.field}
-                        onChange={(e) => updateFilter(index, 'field', e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFilter(index, 'field', e.target.value)}
                         placeholder="Nom du champ"
                       />
                     </div>
@@ -528,7 +528,7 @@ export default function ReportsPage() {
                       <label className="block text-xs font-medium text-gray-700 mb-1">Opérateur</label>
                       <Select
                         value={filter.operator}
-                        onChange={(e) => updateFilter(index, 'operator', e.target.value)}
+                        onValueChange={(value) => updateFilter(index, 'operator', value)}
                         options={[
                           { value: '=', label: '=' },
                           { value: '!=', label: '!=' },
@@ -546,7 +546,7 @@ export default function ReportsPage() {
                       <label className="block text-xs font-medium text-gray-700 mb-1">Valeur</label>
                       <Input
                         value={filter.value}
-                        onChange={(e) => updateFilter(index, 'value', e.target.value)}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateFilter(index, 'value', e.target.value)}
                         placeholder="Valeur"
                       />
                     </div>
@@ -574,7 +574,7 @@ export default function ReportsPage() {
               </div>
               
               <div className="flex justify-end mt-4">
-                <Button variant="primary" onClick={loadReports}>
+                <Button variant="default" onClick={loadReports}>
                   Appliquer les filtres
                 </Button>
               </div>
@@ -715,9 +715,8 @@ export default function ReportsPage() {
         >
           <div className="space-y-6">
             <Input
-              label="Nom du rapport"
               value={reportForm.name}
-              onChange={(e) => setReportForm({ ...reportForm, name: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReportForm({ ...reportForm, name: e.target.value })}
               placeholder="Mon rapport personnalisé"
               required
             />
@@ -728,7 +727,7 @@ export default function ReportsPage() {
               </label>
               <textarea
                 value={reportForm.description}
-                onChange={(e) => setReportForm({ ...reportForm, description: e.target.value })}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setReportForm({ ...reportForm, description: e.target.value })}
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
                 placeholder="Description du rapport..."
@@ -736,16 +735,17 @@ export default function ReportsPage() {
             </div>
 
             <Select
-              label="Modèle de rapport"
               value={reportForm.template_id}
-              onChange={(e) => {
-                setReportForm({ ...reportForm, template_id: e.target.value })
-                setSelectedTemplate(Array.isArray(templates) ? templates.find(t => t.id === e.target.value) || null : null)
+              onValueChange={(value) => {
+                setReportForm({ ...reportForm, template_id: value })
+                setSelectedTemplate(Array.isArray(templates) ? templates.find(t => t.id === value) || null : null)
               }}
-              options={(Array.isArray(templates) ? templates : []).map(template => ({ value: template.id, label: template.name }))}
               required
             >
               <option value="">Sélectionner un modèle</option>
+              {(Array.isArray(templates) ? templates : []).map(template => (
+                <option key={template.id} value={template.id}>{template.name}</option>
+              ))}
             </Select>
 
             {selectedTemplate && (
@@ -761,51 +761,42 @@ export default function ReportsPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <Select
-                label="Format de sortie"
                 value={reportForm.format}
-                onChange={(e) => setReportForm({ ...reportForm, format: e.target.value })}
-                options={((selectedTemplate?.formats || [])).map(format => ({ value: format, label: format.toUpperCase() }))}
+                onValueChange={(value) => setReportForm({ ...reportForm, format: value })}
               >
-                <option value="pdf">PDF</option>
-                <option value="excel">Excel</option>
-                <option value="csv">CSV</option>
+                {((selectedTemplate?.formats || [])).map(format => (
+                  <option key={format} value={format}>{format.toUpperCase()}</option>
+                ))}
               </Select>
 
               <Select
-                label="Période"
                 value={reportForm.date_range}
-                onChange={(e) => setReportForm({ ...reportForm, date_range: e.target.value })}
-                options={[
+                onValueChange={(value) => setReportForm({ ...reportForm, date_range: value })}
+              >
+                {[
                   { value: '7d', label: '7 derniers jours' },
                   { value: '30d', label: '30 derniers jours' },
                   { value: '3m', label: '3 derniers mois' },
                   { value: '6m', label: '6 derniers mois' },
                   { value: '1y', label: '1 an' },
                   { value: 'custom', label: 'Période personnalisée' }
-                ]}
-              >
-                <option value="7d">7 derniers jours</option>
-                <option value="30d">30 derniers jours</option>
-                <option value="3m">3 derniers mois</option>
-                <option value="6m">6 derniers mois</option>
-                <option value="1y">1 an</option>
-                <option value="custom">Période personnalisée</option>
+                ].map(option => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
               </Select>
             </div>
 
             {reportForm.date_range === 'custom' && (
               <div className="grid grid-cols-2 gap-4">
                 <Input
-                  label="Date de début"
                   type="date"
                   value={reportForm.start_date}
-                  onChange={(e) => setReportForm({ ...reportForm, start_date: e.target.value })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReportForm({ ...reportForm, start_date: e.target.value })}
                 />
                 <Input
-                  label="Date de fin"
                   type="date"
                   value={reportForm.end_date}
-                  onChange={(e) => setReportForm({ ...reportForm, end_date: e.target.value })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReportForm({ ...reportForm, end_date: e.target.value })}
                 />
               </div>
             )}
@@ -817,7 +808,7 @@ export default function ReportsPage() {
                 <input
                   type="checkbox"
                   checked={reportForm.include_charts}
-                  onChange={(e) => setReportForm({ ...reportForm, include_charts: e.target.checked })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReportForm({ ...reportForm, include_charts: e.target.checked })}
                   className="mr-2"
                 />
                 Inclure les graphiques
@@ -827,7 +818,7 @@ export default function ReportsPage() {
                 <input
                   type="checkbox"
                   checked={reportForm.include_summary}
-                  onChange={(e) => setReportForm({ ...reportForm, include_summary: e.target.checked })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReportForm({ ...reportForm, include_summary: e.target.checked })}
                   className="mr-2"
                 />
                 Inclure le résumé exécutif
@@ -837,7 +828,7 @@ export default function ReportsPage() {
                 <input
                   type="checkbox"
                   checked={reportForm.include_raw_data}
-                  onChange={(e) => setReportForm({ ...reportForm, include_raw_data: e.target.checked })}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setReportForm({ ...reportForm, include_raw_data: e.target.checked })}
                   className="mr-2"
                 />
                 Inclure les données brutes
@@ -866,51 +857,47 @@ export default function ReportsPage() {
         >
           <div className="space-y-4">
             <Input
-              label="Nom de la planification"
               value={scheduleForm.name}
-              onChange={(e) => setScheduleForm({ ...scheduleForm, name: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setScheduleForm({ ...scheduleForm, name: e.target.value })}
               placeholder="Rapport hebdomadaire"
               required
             />
 
             <Select
-              label="Modèle"
               value={scheduleForm.template_id}
-              onChange={(e) => setScheduleForm({ ...scheduleForm, template_id: e.target.value })}
-              options={(Array.isArray(templates) ? templates : []).map(template => ({ value: template.id, label: template.name }))}
+              onValueChange={(value) => setScheduleForm({ ...scheduleForm, template_id: value })}
               required
             >
               <option value="">Sélectionner un modèle</option>
+              {(Array.isArray(templates) ? templates : []).map(template => (
+                <option key={template.id} value={template.id}>{template.name}</option>
+              ))}
             </Select>
 
             <div className="grid grid-cols-2 gap-4">
               <Select
-                label="Fréquence"
                 value={scheduleForm.frequency}
-                onChange={(e) => setScheduleForm({ ...scheduleForm, frequency: e.target.value })}
-                options={[
+                onValueChange={(value) => setScheduleForm({ ...scheduleForm, frequency: value })}
+              >
+                {[
                   { value: 'daily', label: 'Quotidien' },
                   { value: 'weekly', label: 'Hebdomadaire' },
                   { value: 'monthly', label: 'Mensuel' }
-                ]}
-              >
-                <option value="daily">Quotidien</option>
-                <option value="weekly">Hebdomadaire</option>
-                <option value="monthly">Mensuel</option>
+                ].map(option => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
               </Select>
 
               <Input
-                label="Heure"
                 type="time"
                 value={scheduleForm.time}
-                onChange={(e) => setScheduleForm({ ...scheduleForm, time: e.target.value })}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setScheduleForm({ ...scheduleForm, time: e.target.value })}
               />
             </div>
 
             <Input
-              label="Destinataires (emails)"
               value={scheduleForm.recipients}
-              onChange={(e) => setScheduleForm({ ...scheduleForm, recipients: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setScheduleForm({ ...scheduleForm, recipients: e.target.value })}
               placeholder="email1@example.com, email2@example.com"
             />
 
@@ -943,9 +930,8 @@ export default function ReportsPage() {
             )}
             
             <Input
-              label="Emails des destinataires"
               value={shareForm.emails}
-              onChange={(e) => setShareForm({ ...shareForm, emails: e.target.value })}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setShareForm({ ...shareForm, emails: e.target.value })}
               placeholder="email1@example.com, email2@example.com"
               required
             />
@@ -956,7 +942,7 @@ export default function ReportsPage() {
               </label>
               <textarea
                 value={shareForm.message}
-                onChange={(e) => setShareForm({ ...shareForm, message: e.target.value })}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setShareForm({ ...shareForm, message: e.target.value })}
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500"
                 placeholder="Ajoutez un message personnalisé..."

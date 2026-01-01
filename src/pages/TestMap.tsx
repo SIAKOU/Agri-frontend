@@ -11,7 +11,6 @@ const TestMap: React.FC = () => {
           zoom={13}
           markers={[]}
           height="100%"
-          ariaLabel="Test map"
         />
       </div>
     </div>

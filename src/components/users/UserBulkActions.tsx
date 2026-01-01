@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/Modal';
-import { Select } from '@/components/ui/Select';
+import { Select } from '@/components/ui/select';
 import { 
   Users, 
   Download, 
@@ -92,9 +92,8 @@ export function UserBulkActions({ selectedUsers, onBulkAction, onClearSelection 
           </div>
           
           <Select
-            label="New Role"
             value={bulkRole}
-            onChange={(e) => setBulkRole(e.target.value)}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setBulkRole(e.target.value)}
             options={[
               { value: 'admin', label: 'Administrator' },
               { value: 'analyst', label: 'Analyst' },

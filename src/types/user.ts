@@ -10,6 +10,8 @@ export type User = {
   is_verified: boolean;
   phone_number?: string;
   organization?: string;
+  region?: string;
+  prefecture?: string;
   country?: string;
   bio?: string;
   avatar_url?: string;

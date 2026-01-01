@@ -465,7 +465,7 @@ export default function Accueil() {
                   <span className="block text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800">
                     AgriIntel-360
                   </span>
-                  Les Données au Service de l'Agriculture
+                  Les Données au Service de l'Agriculture  
                 </h1>
 
                 <p className="text-xl text-gray-600 leading-relaxed">

@@ -14,7 +14,7 @@ import {
   Plus,
   RotateCcw
 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { AppLayout } from "@/components/layout/AppLayout";
 
 export default function DataImport() {
@@ -288,7 +288,7 @@ export default function DataImport() {
                     </div>
                   </div>
                   <Button 
-                    variant="primary"
+                    variant="default"
                     onClick={() => setActiveTab("preview")}
                     className="flex items-center gap-2"
                   >
@@ -314,7 +314,7 @@ export default function DataImport() {
                   Retour
                 </Button>
                 <Button 
-                  variant="primary"
+                  variant="default"
                   onClick={() => setActiveTab("mapping")}
                   disabled={!previewData.length}
                 >
@@ -383,7 +383,7 @@ export default function DataImport() {
                   Retour
                 </Button>
                 <Button 
-                  variant="primary"
+                  variant="default"
                   onClick={() => setActiveTab("validation")}
                 >
                   Valider et Importer
@@ -480,7 +480,7 @@ export default function DataImport() {
                 </Button>
                 {!isImporting && importStatus === "idle" && (
                   <Button 
-                    variant="primary"
+                    variant="default"
                     onClick={startImport}
                     className="flex items-center gap-2"
                   >
@@ -618,7 +618,7 @@ export default function DataImport() {
                       </p>
                       <div className="flex flex-col gap-3">
                         <Button 
-                          variant="primary"
+                          variant="default"
                           onClick={resetImport}
                           className="flex items-center gap-2"
                         >
@@ -642,7 +642,7 @@ export default function DataImport() {
                         Une erreur s'est produite lors de l'importation
                       </p>
                       <Button 
-                        variant="primary"
+                        variant="default"
                         onClick={resetImport}
                         className="flex items-center gap-2 mx-auto"
                       >

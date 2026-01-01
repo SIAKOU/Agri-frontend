@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/Modal'
-import { Select } from '@/components/ui/Select'
+import { Select } from '@/components/ui/select'
 import { Loader } from '@/components/ui/Loader'
 import { useWebSocket } from '@/hooks/useWebSocket'
 import { useAuthStore } from '@/store/auth'
@@ -409,7 +409,7 @@ export default function NotificationsPage() {
           {/* Actions Bar */}
           <div className="flex justify-between items-center mb-6">
             <div className="flex space-x-4">
-              <Select value={filter} onChange={(e) => setFilter(e.target.value)}
+              <Select value={filter} onValueChange={(value) => setFilter(value)}
                 options={[
                   { value: 'all', label: 'Toutes' },
                   { value: 'unread', label: 'Non lues' },
@@ -566,7 +566,7 @@ export default function NotificationsPage() {
                   <input
                     type="checkbox"
                     checked={settings.in_app_notifications}
-                    onChange={(e) => setSettings({ ...settings, in_app_notifications: e.target.checked })}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSettings({ ...settings, in_app_notifications: e.target.checked })}
                     className="mr-3"
                   />
                   <ComputerDesktopIcon className="w-5 h-5 mr-2 text-gray-600" />
@@ -577,7 +577,7 @@ export default function NotificationsPage() {
                   <input
                     type="checkbox"
                     checked={settings.push_notifications}
-                    onChange={(e) => setSettings({ ...settings, push_notifications: e.target.checked })}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSettings({ ...settings, push_notifications: e.target.checked })}
                     className="mr-3"
                   />
                   <DevicePhoneMobileIcon className="w-5 h-5 mr-2 text-gray-600" />
@@ -588,7 +588,7 @@ export default function NotificationsPage() {
                   <input
                     type="checkbox"
                     checked={settings.email_notifications}
-                    onChange={(e) => setSettings({ ...settings, email_notifications: e.target.checked })}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSettings({ ...settings, email_notifications: e.target.checked })}
                     className="mr-3"
                   />
                   <EnvelopeIcon className="w-5 h-5 mr-2 text-gray-600" />
@@ -604,14 +604,17 @@ export default function NotificationsPage() {
               </label>
               <Select
                 value={settings.alert_threshold}
-                onChange={(e) => setSettings({ ...settings, alert_threshold: e.target.value })}
-                options={[
+                onValueChange={(value) => setSettings({ ...settings, alert_threshold: value })}
+              >
+                {[
                   { value: 'low', label: 'Faible' },
                   { value: 'medium', label: 'Moyen' },
                   { value: 'high', label: 'Élevé' },
                   { value: 'urgent', label: 'Urgent uniquement' }
-                ]}
-              />
+                ].map(option => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </Select>
             </div>
 
             {/* Quiet Hours */}
@@ -625,7 +628,7 @@ export default function NotificationsPage() {
                   <Input
                     type="time"
                     value={settings.quiet_hours_start}
-                    onChange={(e) => setSettings({ ...settings, quiet_hours_start: e.target.value })}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSettings({ ...settings, quiet_hours_start: e.target.value })}
                   />
                 </div>
                 <div>
@@ -635,7 +638,7 @@ export default function NotificationsPage() {
                   <Input
                     type="time"
                     value={settings.quiet_hours_end}
-                    onChange={(e) => setSettings({ ...settings, quiet_hours_end: e.target.value })}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSettings({ ...settings, quiet_hours_end: e.target.value })}
                   />
                 </div>
               </div>
@@ -659,7 +662,7 @@ export default function NotificationsPage() {
                     <input
                       type="checkbox"
                       checked={(settings.notification_types || []).includes(type.key)}
-                      onChange={(e) => {
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                         if (e.target.checked) {
                           setSettings({
                             ...settings,

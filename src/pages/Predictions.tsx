@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
 // import { predictYield } from '@/services/predictions'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Select } from '@/components/ui/Select'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Loader } from '@/components/ui/Loader'
 import { ResponsiveContainer, XAxis, YAxis, Tooltip, BarChart, Bar } from 'recharts'
 import {
@@ -21,6 +21,7 @@ import {
   CloudRain,
   DollarSign
 } from 'lucide-react'
+import { togoRegions } from '@/types/togo'
 
 interface PredictionResult {
   predicted_yield: number
@@ -37,7 +38,8 @@ interface PredictionResult {
 interface HistoricalPrediction {
   id: string
   date: string
-  country: string
+  region: string
+  prefecture: string
   crop: string
   predicted_yield: number
   actual_yield?: number
@@ -46,7 +48,8 @@ interface HistoricalPrediction {
 
 export default function PredictionsPage() {
   const [form, setForm] = useState({
-    country: 'Togo',
+    region: 'Maritime',
+    prefecture: 'Golfe',
     crop: 'Maïs',
     year: 2025,
     temperature_avg: 27,
@@ -79,7 +82,8 @@ export default function PredictionsPage() {
         {
           id: '1',
           date: '2024-03-15',
-          country: 'Togo',
+          region: 'Maritime',
+          prefecture: 'Golfe',
           crop: 'Maïs',
           predicted_yield: 2.8,
           actual_yield: 2.6,
@@ -88,7 +92,8 @@ export default function PredictionsPage() {
         {
           id: '2',
           date: '2024-02-20',
-          country: 'Ghana',
+          region: 'Plateaux',
+          prefecture: 'Haho',
           crop: 'Maïs',
           predicted_yield: 2.5,
           actual_yield: 2.7,
@@ -97,7 +102,8 @@ export default function PredictionsPage() {
         {
           id: '3',
           date: '2024-01-10',
-          country: 'Bénin',
+          region: 'Centrale',
+          prefecture: 'Tchaoudjo',
           crop: 'Riz',
           predicted_yield: 3.2,
           actual_yield: 3.1,
@@ -266,35 +272,58 @@ export default function PredictionsPage() {
                     {/* Basic Parameters */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <Select
-                        label="Pays"
-                        value={form.country}
-                        onChange={(e) => setForm(f => ({ ...f, country: e.target.value }))}
-                        options={[
-                          { value: 'Togo', label: 'Togo' },
-                          { value: 'Ghana', label: 'Ghana' },
-                          { value: 'Bénin', label: 'Bénin' },
-                          { value: 'Nigeria', label: 'Nigeria' },
-                          { value: 'Burkina Faso', label: 'Burkina Faso' }
-                        ]}
-                        required
-                      />
+                        value={form.region}
+                        onValueChange={(value) => setForm(f => ({ ...f, region: value, prefecture: '' }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Region" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
+                            ...togoRegions.map(r => ({ value: r.name, label: r.name }))
+                          ].map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <Select
-                        label="Culture"
+                        value={form.prefecture}
+                        onValueChange={(value) => setForm(f => ({ ...f, prefecture: value }))}
+                        disabled={!form.region}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Prefecture" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
+                            ...(togoRegions.find(r => r.name === form.region)?.prefectures.map(p => ({ value: p.name, label: p.name })) || [])
+                          ].map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select
                         value={form.crop}
-                        onChange={(e) => setForm(f => ({ ...f, crop: e.target.value }))}
-                        options={[
-                          { value: 'Maïs', label: 'Maïs' },
-                          { value: 'Riz', label: 'Riz' },
-                          { value: 'Sorgho', label: 'Sorgho' },
-                          { value: 'Manioc', label: 'Manioc' }
-                        ]}
-                        required
-                      />
+                        onValueChange={(value) => setForm(f => ({ ...f, crop: value }))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select Crop" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {[
+                            { value: 'Maïs', label: 'Maïs' },
+                            { value: 'Riz', label: 'Riz' },
+                            { value: 'Sorgho', label: 'Sorgho' },
+                            { value: 'Manioc', label: 'Manioc' }
+                          ].map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <Input
-                        label="Année de prédiction"
                         type="number"
                         value={form.year}
-                        onChange={(e) => setForm(f => ({ ...f, year: parseInt(e.target.value) }))}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, year: parseInt(e.target.value) }))}
                         min={2024}
                         max={2030}
                         required
@@ -309,20 +338,18 @@ export default function PredictionsPage() {
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Input
-                          label="Température moyenne (°C)"
                           type="number"
                           step="0.1"
                           value={form.temperature_avg}
-                          onChange={(e) => setForm(f => ({ ...f, temperature_avg: parseFloat(e.target.value) }))}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, temperature_avg: parseFloat(e.target.value) }))}
                           min={20}
                           max={40}
                         />
                         <div className="relative">
                           <Input
-                            label="Précipitations totales (mm)"
                             type="number"
                             value={form.precipitation_total}
-                            onChange={(e) => setForm(f => ({ ...f, precipitation_total: parseInt(e.target.value) }))}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, precipitation_total: parseInt(e.target.value) }))}
                             min={200}
                             max={2000}
                           />
@@ -339,38 +366,34 @@ export default function PredictionsPage() {
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <Input
-                          label="PIB par habitant (USD)"
                           type="number"
                           value={form.gdp_per_capita}
-                          onChange={(e) => setForm(f => ({ ...f, gdp_per_capita: parseInt(e.target.value) }))}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, gdp_per_capita: parseInt(e.target.value) }))}
                           min={300}
                           max={5000}
                         />
                         <Input
-                          label="Qualité du sol (0-1)"
                           type="number"
                           step="0.1"
                           value={form.soil_quality}
-                          onChange={(e) => setForm(f => ({ ...f, soil_quality: parseFloat(e.target.value) }))}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, soil_quality: parseFloat(e.target.value) }))}
                           min={0}
                           max={1}
                         />
                         <Input
-                          label="Accès irrigation (0-1)"
                           type="number"
                           step="0.1"
                           value={form.irrigation_access}
-                          onChange={(e) => setForm(f => ({ ...f, irrigation_access: parseFloat(e.target.value) }))}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, irrigation_access: parseFloat(e.target.value) }))}
                           min={0}
                           max={1}
                         />
                       </div>
                       <div className="mt-4">
                         <Input
-                          label="Usage d'engrais (kg/ha)"
                           type="number"
                           value={form.fertilizer_usage}
-                          onChange={(e) => setForm(f => ({ ...f, fertilizer_usage: parseInt(e.target.value) }))}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setForm(f => ({ ...f, fertilizer_usage: parseInt(e.target.value) }))}
                           min={0}
                           max={500}
                         />
@@ -523,7 +546,8 @@ export default function PredictionsPage() {
                     <thead className="bg-gray-50">
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pays</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Région</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Préfecture</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Culture</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Prédiction</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Réel</th>
@@ -536,7 +560,8 @@ export default function PredictionsPage() {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {new Date(item.date).toLocaleDateString('fr-FR')}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.country}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.region}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.prefecture}</td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{item.crop}</td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">
                             {item.predicted_yield.toFixed(1)} t/ha

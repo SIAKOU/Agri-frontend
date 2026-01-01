@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Select } from '@/components/ui/Select'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { api } from '@/services/api'
 import { useAuthStore } from '@/store/auth'
 import { UserAvatar } from '@/components/users/UserAvatar'
@@ -281,24 +281,21 @@ export default function ProfilePage() {
                   <div className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <Input
-                        label="Full Name"
                         value={profileForm.full_name}
-                        onChange={(e) => setProfileForm({ ...profileForm, full_name: e.target.value })}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfileForm({ ...profileForm, full_name: e.target.value })}
                         icon={<User className="w-5 h-5" />}
                       />
                       <Input
-                        label="Username"
                         value={profileForm.username}
-                        onChange={(e) => setProfileForm({ ...profileForm, username: e.target.value })}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfileForm({ ...profileForm, username: e.target.value })}
                         icon={<User className="w-5 h-5" />}
                       />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <Input
-                        label="Email"
                         type="email"
                         value={profileForm.email}
-                        onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfileForm({ ...profileForm, email: e.target.value })}
                         disabled
                         icon={<Mail className="w-5 h-5" />}
                       />
@@ -306,23 +303,20 @@ export default function ProfilePage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <Input
-                        label="Phone Number"
                         value={profileForm.phone_number}
-                        onChange={(e) => setProfileForm({ ...profileForm, phone_number: e.target.value })}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfileForm({ ...profileForm, phone_number: e.target.value })}
                         icon={<Phone className="w-5 h-5" />}
                       />
                       <Input
-                        label="Organization"
                         value={profileForm.organization}
-                        onChange={(e) => setProfileForm({ ...profileForm, organization: e.target.value })}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfileForm({ ...profileForm, organization: e.target.value })}
                         icon={<Building className="w-5 h-5" />}
                       />
                     </div>
 
                     <Input
-                      label="Country"
                       value={profileForm.country}
-                      onChange={(e) => setProfileForm({ ...profileForm, country: e.target.value })}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setProfileForm({ ...profileForm, country: e.target.value })}
                       icon={<MapPin className="w-5 h-5" />}
                     />
 
@@ -332,7 +326,7 @@ export default function ProfilePage() {
                       </label>
                       <textarea
                         value={profileForm.bio}
-                        onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
+                        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setProfileForm({ ...profileForm, bio: e.target.value })}
                         rows={4}
                         className="w-full px-3 py-2 border border-gray-300 dark:border-neutral-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-neutral-800 dark:text-white"
                         placeholder="Tell us about yourself..."
@@ -341,41 +335,47 @@ export default function ProfilePage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <Select
-                        label="Language"
                         value={profileForm.language}
-                        onChange={(e) => setProfileForm({ ...profileForm, language: e.target.value })}
-                        options={[
+                        onValueChange={(value) => setProfileForm({ ...profileForm, language: value })}
+                        icon={<Globe className="w-5 h-5" />}
+                      >
+                        {[
                           { value: 'fr', label: 'Français' },
                           { value: 'en', label: 'English' },
                           { value: 'pt', label: 'Português' }
-                        ]}
-                        icon={<Globe className="w-5 h-5" />}
-                      />
+                        ].map(option => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </Select>
                       
                       <Select
-                        label="Timezone"
                         value={profileForm.timezone}
-                        onChange={(e) => setProfileForm({ ...profileForm, timezone: e.target.value })}
-                        options={[
+                        onValueChange={(value) => setProfileForm({ ...profileForm, timezone: value })}
+                        icon={<Clock className="w-5 h-5" />}
+                      >
+                        {[
                           { value: 'UTC', label: 'UTC' },
                           { value: 'Europe/Paris', label: 'Europe/Paris' },
                           { value: 'America/New_York', label: 'America/New_York' },
                           { value: 'Africa/Lagos', label: 'Africa/Lagos' }
-                        ]}
-                        icon={<Clock className="w-5 h-5" />}
-                      />
+                        ].map(option => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </Select>
                       
                       <Select
-                        label="Theme"
                         value={profileForm.theme}
-                        onChange={(e) => setProfileForm({ ...profileForm, theme: e.target.value })}
-                        options={[
+                        onValueChange={(value) => setProfileForm({ ...profileForm, theme: value })}
+                        icon={profileForm.theme === 'light' ? <Sun className="w-5 h-5" /> : profileForm.theme === 'dark' ? <Moon className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
+                      >
+                        {[
                           { value: 'light', label: 'Light' },
                           { value: 'dark', label: 'Dark' },
                           { value: 'system', label: 'System' }
-                        ]}
-                        icon={profileForm.theme === 'light' ? <Sun className="w-5 h-5" /> : profileForm.theme === 'dark' ? <Moon className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
-                      />
+                        ].map(option => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </Select>
                     </div>
                   </div>
                 )}

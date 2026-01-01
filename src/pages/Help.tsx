@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { Input } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 import {
   Search,
   BookOpen,
@@ -117,7 +117,7 @@ export default function HelpPage() {
                 type="text"
                 placeholder="Rechercher dans l'aide..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                 className="pl-12 pr-4 py-4 w-full text-lg rounded-xl border-gray-300 dark:border-neutral-700 focus:ring-2 focus:ring-emerald-500"
               />
             </div>

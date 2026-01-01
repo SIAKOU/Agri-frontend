@@ -2,7 +2,12 @@ import './App.css'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { RequireAuth, RequireRole } from '@/components/routing/Guards'
-import ErrorBoundary from '@/components/layout/ErrorBoundary'
+import { AgriIntelLayout } from './components/layout/AgriIntelLayout'
+import { PrefecturePage } from './pages/PrefecturePage'
+import { PrefectureSectorPage } from './pages/PrefectureSectorPage'
+import { SettingsPage as AgriSettingsPage } from './pages/SettingsPage'
+import { DashboardPage as AgriDashboardPage } from './pages/DashboardPage'
+
 
 const LoginPage = lazy(() => import('@/pages/Login'))
 const DashboardPage = lazy(() => import('@/pages/Dashboard'))
@@ -49,10 +54,9 @@ const SimpleMapTestPage = lazy(() => import('@/pages/SimpleMapTest'))
 
 function App() {
   return (
-    <ErrorBoundary>
-      <BrowserRouter>
-        <Suspense fallback={<div className="container-app py-8">Chargement…</div>}>
-          <Routes>
+    <BrowserRouter>
+      <Suspense fallback={<div className="container-app py-8">Chargement…</div>}>
+        <Routes>
           <Route path="/" element={<AcceuilPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -61,6 +65,12 @@ function App() {
           <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
           <Route path="/help" element={<RequireAuth><HelpPage /></RequireAuth>} />
           
+          {/* Agri-Intel Pages */}
+          <Route path="/agri-intel" element={<AgriIntelLayout><AgriDashboardPage /></AgriIntelLayout>} />
+          <Route path="/agri-intel/region/:regionName/prefecture/:prefectureName" element={<AgriIntelLayout><PrefecturePage /></AgriIntelLayout>} />
+          <Route path="/agri-intel/region/:regionName/prefecture/:prefectureName/sector/:sectorName" element={<AgriIntelLayout><PrefectureSectorPage /></AgriIntelLayout>} />
+          <Route path="/agri-intel/settings" element={<AgriIntelLayout><AgriSettingsPage /></AgriIntelLayout>} />
+
           {/* Demo Showcase */}
           <Route path="/demo" element={<DemoShowcasePage />} />
           <Route path="/test-map" element={<TestMapPage />} />
@@ -126,7 +136,6 @@ function App() {
         </Routes>
       </Suspense>
     </BrowserRouter>
-    </ErrorBoundary>
   )
 }
 

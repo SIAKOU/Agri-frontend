@@ -1,7 +1,6 @@
-import React from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
+import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 // Fix for default marker icons in Leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -17,55 +16,91 @@ interface MapProps {
   markers?: Array<{ position: [number, number]; title?: string }>;
   onMapClick?: (latlng: { lat: number; lng: number }) => void;
   height?: string;
-  ariaLabel?: string;
 }
-
-const MapClickHandler: React.FC<{ onMapClick?: (latlng: { lat: number; lng: number }) => void }> = ({ onMapClick }) => {
-  useMapEvents({
-    click: (e) => {
-      if (onMapClick) {
-        onMapClick({ lat: e.latlng.lat, lng: e.latlng.lng });
-      }
-    },
-  });
-  return null;
-};
 
 const Map: React.FC<MapProps> = ({
   center = [51.505, -0.09],
   zoom = 13,
   markers = [],
   onMapClick,
-  height = '400px',
-  ariaLabel = "Interactive map"
+  height = '400px'
 }) => {
-  return (
-    <div 
-      style={{ height, width: '100%' }} 
-      className="rounded-lg shadow-md"
-      role="region"
-      aria-label={ariaLabel}
-    >
-      <MapContainer 
-        center={center} 
-        zoom={zoom} 
-        style={{ height: '100%', width: '100%' }}
-        className="rounded-lg"
-        attributionControl={true}
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        {markers.map((marker, index) => (
-          <Marker key={index} position={marker.position}>
-            {marker.title && <Popup>{marker.title}</Popup>}
-          </Marker>
-        ))}
-        {onMapClick && <MapClickHandler onMapClick={onMapClick} />}
-      </MapContainer>
-    </div>
-  );
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstance = useRef<L.Map | null>(null);
+
+  useEffect(() => {
+    if (mapRef.current && !mapInstance.current) {
+      try {
+        // Create map instance
+        mapInstance.current = L.map(mapRef.current).setView(center, zoom);
+
+        // Add tile layer (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19
+        }).addTo(mapInstance.current);
+
+        // Add click handler if provided
+        if (onMapClick) {
+          mapInstance.current.on('click', (e: any) => {
+            onMapClick({ lat: e.latlng.lat, lng: e.latlng.lng });
+          });
+        }
+
+        console.log('Map initialized successfully');
+      } catch (error) {
+        console.error('Error initializing map:', error);
+      }
+    }
+
+    // Cleanup function
+    return () => {
+      if (mapInstance.current) {
+        try {
+          mapInstance.current.remove();
+        } catch (error) {
+          console.error('Error removing map:', error);
+        }
+        mapInstance.current = null;
+      }
+    };
+  }, []);
+
+  // Update markers when they change
+  useEffect(() => {
+    if (mapInstance.current) {
+      try {
+        // Clear existing markers
+        mapInstance.current.eachLayer((layer: any) => {
+          if (layer instanceof L.Marker) {
+            mapInstance.current!.removeLayer(layer);
+          }
+        });
+
+        // Add new markers
+        markers.forEach(marker => {
+          const leafletMarker = L.marker(marker.position).addTo(mapInstance.current!);
+          if (marker.title) {
+            leafletMarker.bindPopup(marker.title);
+          }
+        });
+      } catch (error) {
+        console.error('Error updating markers:', error);
+      }
+    }
+  }, [markers]);
+
+  useEffect(() => {
+    if (mapInstance.current) {
+      try {
+        mapInstance.current.setView(center, zoom);
+      } catch (error) {
+        console.error('Error updating map view:', error);
+      }
+    }
+  }, [center, zoom]);
+
+  return <div ref={mapRef} style={{ height, width: '100%' }} className="rounded-lg shadow-md" />;
 };
 
 export default Map;

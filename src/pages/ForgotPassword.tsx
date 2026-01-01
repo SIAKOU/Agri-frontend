@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { api } from "@/services/api";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Mail,
   ArrowLeft,
@@ -310,10 +310,9 @@ export default function ForgotPasswordPage() {
               >
                 <div className="space-y-6">
                   <Input
-                    label="Adresse email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                     required
                     placeholder="votre@email.com"
                     icon={<Mail className="h-4 w-4" />}
